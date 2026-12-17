@@ -283,7 +283,8 @@
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwatIGoqCv2k1vHJOK6DS3IQj7o5z2gDiEinXca3LcnB1ZeLipIV3hzLLdoX93a_Xs/exec';
 (function() {
   function gsCall(fn, p, s, f) {
-    fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fn:fn,p:p||{}})})
+    var url = SCRIPT_URL + '?fn=' + encodeURIComponent(fn) + '&p=' + encodeURIComponent(JSON.stringify(p||{}));
+    fetch(url)
       .then(function(r){return r.json();})
       .then(function(d){if(d.error){if(f)f({message:d.error});else console.error(fn,d.error);}else{if(s)s(d.result);}})
       .catch(function(e){if(f)f(e);else console.error(fn,e);});

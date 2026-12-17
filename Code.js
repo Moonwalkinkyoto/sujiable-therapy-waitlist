@@ -489,6 +489,10 @@ function rankMap_(area) {
 // 웹앱
 // ============================================================
 function doGet(e) {
+  // GitHub Pages fetch 호출: ?fn=api_xxx&p={"key":"val"}
+  if (e && e.parameter && e.parameter.fn) {
+    return dispatchApi_(e.parameter.fn, e.parameter.p ? JSON.parse(e.parameter.p) : {});
+  }
   const t = HtmlService.createTemplateFromFile('Index');
   // ?role=staff | ?role=view 로 열면 관리자/담당자가 하위 역할 화면을 미리볼 수 있다. (권한 상승은 불가)
   const role = (e && e.parameter && e.parameter.role) ? String(e.parameter.role) : '';
