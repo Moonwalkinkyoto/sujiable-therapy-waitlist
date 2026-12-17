@@ -3,11 +3,11 @@
 <head>
 <base target="_top">
 <style>
-  :root { --bd:#d8dde3; --mut:#5f6b7a; --pri:#1a73e8; --bg:#f6f8fa; --warn:#b3261e; }
+  :root { --bd:#c8d5d3; --mut:#4a6360; --pri:#00645C; --bg:#f0f5f4; --warn:#b3261e; --pri-light:#e0f0ee; }
   * { box-sizing:border-box; }
   body { margin:0; font:15px/1.5 -apple-system,"Segoe UI",Roboto,"Malgun Gothic",sans-serif; color:#1f2937; background:var(--bg); }
-  header { background:#fff; border-bottom:1px solid var(--bd); padding:10px 14px; position:sticky; top:0; z-index:5; }
-  header b { font-size:16px; } header span { color:var(--mut); font-size:12px; margin-left:6px; }
+  header { background:#fff; border-bottom:2px solid var(--pri); padding:0 14px; position:sticky; top:0; z-index:5; min-height:52px; display:flex; align-items:center; }
+  header b { font-size:15px; } header span { color:var(--mut); font-size:12px; margin-left:6px; }
   nav { display:flex; gap:6px; padding:8px 10px; background:#fff; border-bottom:1px solid var(--bd); position:sticky; top:52px; z-index:5; }
   nav button { flex:1; padding:9px 0; border:1px solid var(--bd); background:#fff; border-radius:8px; font-size:14px; }
   nav button.on { background:var(--pri); color:#fff; border-color:var(--pri); }
@@ -30,7 +30,7 @@
   .kv { display:flex; font-size:14px; padding:3px 0; } .kv b { width:84px; color:var(--mut); font-weight:400; flex:none; }
   .wait { border:1px solid var(--bd); border-radius:9px; padding:10px; margin-top:8px; }
   .badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:12px; background:#eef1f4; color:#3c4043; margin-right:5px; }
-  .badge.on { background:var(--pri-light); color:var(--pri); }
+  .badge.on { background:var(--pri-light,#e0f0ee); color:var(--pri); }
   .rank { font-size:20px; font-weight:700; color:var(--pri); }
   .muted { color:var(--mut); font-size:12px; }
   .hint { color:var(--pri); font-size:12px; margin-left:4px; }
