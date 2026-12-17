@@ -294,7 +294,7 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwatIGoqCv2k1vHJOK6DS3
       get:function(t,fn){if(fn in t)return t[fn];return function(p){gsCall(fn,p,s,f);};}
     });
   }
-  window.google={script:{run:makeRunner(null,null)}};
+  if(!window.google||!window.google.script||!window.google.script.run){window.google={script:{run:makeRunner(null,null)}};}
 })();
 var PREVIEW_ROLE = '';
 var BOOT = null;
