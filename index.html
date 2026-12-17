@@ -50,14 +50,28 @@
   #bootmsg { display:none; text-align:center; color:var(--mut); padding:40px 10px; }
   body.booting #bootmsg { display:block; }
   /* 공개 순번 조회 화면 */
-  #pub { display:none; max-width:480px; margin:24px auto; padding:0 14px; }
-  #pub .pub-title { text-align:center; font-size:18px; font-weight:700; margin-bottom:4px; }
-  #pub .pub-sub { text-align:center; color:var(--mut); font-size:13px; margin-bottom:18px; }
-  #pub_result .area-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid #eef1f4; }
-  #pub_result .area-row:last-child { border-bottom:none; }
-  #pub_result .area-name { font-size:15px; font-weight:600; }
-  #pub_result .area-rank { font-size:26px; font-weight:700; color:var(--pri); }
-  #pub_result .rank-unit { font-size:14px; color:var(--mut); font-weight:400; }
+  #pub { display:none; max-width:480px; margin:0 auto; padding:0 0 32px; }
+  .pub-hero { background:var(--pri); padding:24px 20px 52px; text-align:center; position:relative; overflow:hidden; }
+  .pub-hero::before { content:''; position:absolute; top:-30px; right:-30px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,.07); }
+  .pub-hero::after  { content:''; position:absolute; bottom:-50px; left:10%; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,.04); }
+  #pub .pub-title { font-size:19px; font-weight:700; color:#fff; margin-bottom:3px; position:relative; z-index:1; }
+  #pub .pub-sub   { color:rgba(255,255,255,.8); font-size:13px; position:relative; z-index:1; }
+  .pub-search-wrap { padding:0 14px; margin-top:-28px; position:relative; z-index:2; }
+  #pub .card { border-radius:16px; box-shadow:0 8px 28px rgba(0,100,92,.14); border:none; padding:22px 20px; margin-bottom:0; }
+  #pub_result { padding:10px 14px 0; }
+  #pub_result .res-hd { display:flex; align-items:center; gap:10px; padding:12px 16px; background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,100,92,.08); margin-bottom:8px; font-size:15px; font-weight:700; }
+  #pub_result .res-avatar { width:34px; height:34px; border-radius:50%; background:var(--pri-light); color:var(--pri); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; flex-shrink:0; }
+  #pub_result .area-row { display:flex; align-items:center; gap:14px; padding:12px 16px; background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,100,92,.08); margin-bottom:8px; border-left:3px solid var(--pri); }
+  #pub_result .area-row:last-child { margin-bottom:0; }
+  #pub_result .num-badge { width:50px; height:50px; border-radius:50%; background:var(--pri-light); display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0; }
+  #pub_result .area-rank { font-size:20px; font-weight:700; color:var(--pri); line-height:1.1; }
+  #pub_result .rank-unit { font-size:10px; color:var(--mut); font-weight:400; }
+  #pub_result .area-name { font-size:14px; font-weight:600; }
+  .pub-contact { text-align:center; font-size:12px; color:var(--mut); margin-top:16px; }
+  body.pub-mode header { background:var(--pri); border-bottom:none; }
+  body.pub-mode header b { color:#fff; }
+  body.pub-mode header span { color:rgba(255,255,255,.8); }
+  body.pub-mode #hd_logo { filter:brightness(0) invert(1) opacity(.9); }
   .spin { color:var(--mut); font-size:13px; padding:10px 0; }
   .statlbl { font-size:13px; color:var(--mut); font-weight:600; }
   .sbar { display:flex; height:14px; border-radius:7px; overflow:hidden; background:#eef1f4; margin:5px 0; }
@@ -95,21 +109,23 @@
 
 <!-- 공개 순번 조회 (미로그인 전용) -->
 <div id="pub">
-  <div class="pub-title">치료 대기 순번 조회</div>
-  <div class="pub-sub">용인시수지장애인복지관</div>
-  <div class="card">
-    <label>이름 <span class="muted">(주민등록상 이름)</span></label>
-    <input type="text" id="p_name" placeholder="홍길동" autocomplete="off" oninput="pubNameChange()" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)pubSearch()">
-    <label>생년월일</label>
-    <input type="text" id="p_dob" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)pubSearch()">
-    <div id="p_dob_hint" class="msg err" style="display:none">이름만으로는 조회할 수 없습니다. 생년월일도 함께 입력해 주세요.</div>
-    <button class="act" onclick="pubSearch()">순번 조회</button>
-    <div id="p_msg"></div>
+  <div class="pub-hero">
+    <div class="pub-title">치료 대기 순번 조회</div>
+    <div class="pub-sub">용인시수지장애인복지관</div>
+  </div>
+  <div class="pub-search-wrap">
+    <div class="card">
+      <label>이름 <span class="muted">(주민등록상 이름)</span></label>
+      <input type="text" id="p_name" placeholder="홍길동" autocomplete="off" oninput="pubNameChange()" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)pubSearch()">
+      <label>생년월일</label>
+      <input type="text" id="p_dob" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)pubSearch()">
+      <div id="p_dob_hint" class="msg err" style="display:none">이름만으로는 조회할 수 없습니다. 생년월일도 함께 입력해 주세요.</div>
+      <button class="act" onclick="pubSearch()">순번 조회</button>
+      <div id="p_msg"></div>
+    </div>
   </div>
   <div id="pub_result"></div>
-  <div class="muted" style="text-align:center;font-size:12px;margin-top:16px">
-    문의: 통합맞춤지원팀 (031-270-0280)
-  </div>
+  <div class="pub-contact">문의: 통합맞춤지원팀 (031-270-0280)</div>
 </div>
 <nav>
   <button data-tab="in" id="nav_in" class="on">입력</button>
@@ -370,16 +386,17 @@ function pubSearch(){
     .withSuccessHandler(function(r){
       $('p_msg').textContent='';
       if(!r.found){ showPubMsg('일치하는 대기 정보를 찾을 수 없습니다.\n이름과 생년월일을 다시 확인해 주세요.','err'); return; }
-      var html='<div class="card"><div style="font-size:15px;font-weight:700;margin-bottom:12px">'+esc(r.person.이름)+'님의 대기 현황</div>';
+      var html='<div class="res-hd"><div class="res-avatar">'+esc(r.person.이름).charAt(0)+'</div>'+esc(r.person.이름)+'님의 대기 현황</div>';
       if(!r.waits.length){
-        html+='<div class="muted">현재 대기 중인 치료영역이 없습니다.</div>';
+        html+='<div class="card" style="text-align:center;color:var(--mut);padding:28px 20px">현재 대기 중인 치료영역이 없습니다.</div>';
       } else {
         r.waits.forEach(function(w){
-          html+='<div class="area-row"><span class="area-name">'+esc(w.치료영역)+'</span>'
-              +'<span class="area-rank">'+(w.순번||'-')+'<span class="rank-unit"> 번</span></span></div>';
+          html+='<div class="area-row">'
+              +'<div class="num-badge"><span class="area-rank">'+(w.순번||'—')+'</span><span class="rank-unit">번</span></div>'
+              +'<span class="area-name">'+esc(w.치료영역)+'</span>'
+              +'</div>';
         });
       }
-      html+='</div>';
       $('pub_result').innerHTML=html;
     })
     .withFailureHandler(function(e){ showPubMsg(e.message,'err'); })
@@ -409,6 +426,7 @@ google.script.run.withSuccessHandler(function(b){
     $('nav_in').parentNode.classList.add('hide'); // nav 전체 숨김
     document.querySelector('main').classList.add('hide');
     $('pub').style.display = 'block';
+    document.body.classList.add('pub-mode');
     document.body.classList.remove('booting');
     return;
   }
