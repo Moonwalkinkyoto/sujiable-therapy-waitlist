@@ -50,15 +50,15 @@
   #bootmsg { display:none; text-align:center; color:var(--mut); padding:40px 10px; }
   body.booting #bootmsg { display:block; }
   /* 공개 순번 조회 화면 */
-  #pub { display:none; max-width:480px; margin:0 auto; padding:0 0 32px; }
-  .pub-hero { background:var(--pri); padding:24px 20px 52px; text-align:center; position:relative; overflow:hidden; }
+  #pub { display:none; width:100%; padding:0 0 32px; }
+  .pub-hero { background:var(--pri); padding:28px 20px 56px; text-align:center; position:relative; overflow:hidden; }
   .pub-hero::before { content:''; position:absolute; top:-30px; right:-30px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,.07); }
   .pub-hero::after  { content:''; position:absolute; bottom:-50px; left:10%; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,.04); }
   #pub .pub-title { font-size:19px; font-weight:700; color:#fff; margin-bottom:3px; position:relative; z-index:1; }
   #pub .pub-sub   { color:rgba(255,255,255,.8); font-size:13px; position:relative; z-index:1; }
-  .pub-search-wrap { padding:0 14px; margin-top:-28px; position:relative; z-index:2; }
+  .pub-search-wrap { padding:0 14px; max-width:480px; margin:-28px auto 0; position:relative; z-index:2; }
   #pub .card { border-radius:16px; box-shadow:0 8px 28px rgba(0,100,92,.14); border:none; padding:22px 20px; margin-bottom:0; }
-  #pub_result { padding:10px 14px 0; }
+  #pub_result { max-width:480px; margin:0 auto; padding:10px 14px 0; }
   #pub_result .res-hd { display:flex; align-items:center; gap:10px; padding:12px 16px; background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,100,92,.08); margin-bottom:8px; font-size:15px; font-weight:700; }
   #pub_result .res-avatar { width:34px; height:34px; border-radius:50%; background:var(--pri-light); color:var(--pri); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; flex-shrink:0; }
   #pub_result .area-row { display:flex; align-items:center; gap:14px; padding:12px 16px; background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,100,92,.08); margin-bottom:8px; border-left:3px solid var(--pri); }
