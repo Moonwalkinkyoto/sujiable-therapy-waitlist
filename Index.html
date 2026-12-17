@@ -1,0 +1,1281 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+  :root { --bd:#d8dde3; --mut:#5f6b7a; --pri:#1a73e8; --bg:#f6f8fa; --warn:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 -apple-system,"Segoe UI",Roboto,"Malgun Gothic",sans-serif; color:#1f2937; background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--bd); padding:10px 14px; position:sticky; top:0; z-index:5; }
+  header b { font-size:16px; } header span { color:var(--mut); font-size:12px; margin-left:6px; }
+  nav { display:flex; gap:6px; padding:8px 10px; background:#fff; border-bottom:1px solid var(--bd); position:sticky; top:52px; z-index:5; }
+  nav button { flex:1; padding:9px 0; border:1px solid var(--bd); background:#fff; border-radius:8px; font-size:14px; }
+  nav button.on { background:var(--pri); color:#fff; border-color:var(--pri); }
+  main { padding:14px; max-width:760px; margin:0 auto; }
+  .card { background:#fff; border:1px solid var(--bd); border-radius:10px; padding:14px; margin-bottom:12px; }
+  label { display:block; font-size:13px; color:var(--mut); margin:8px 0 3px; }
+  input[type=text], input[type=date], input[type=tel], textarea, select {
+    width:100%; padding:9px 10px; border:1px solid var(--bd); border-radius:8px; font-size:15px; background:#fff;
+  }
+  textarea { min-height:64px; resize:vertical; }
+  .areas { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+  .areas label { display:flex; align-items:center; gap:5px; margin:0; padding:7px 10px; border:1px solid var(--bd);
+    border-radius:20px; font-size:14px; color:#1f2937; cursor:pointer; }
+  .areas input { width:auto; }
+  .row { display:flex; gap:10px; } .row > div { flex:1; }
+  button.act { width:100%; margin-top:12px; padding:11px; border:0; border-radius:9px; background:var(--pri); color:#fff; font-size:15px; }
+  button.sub { padding:8px 12px; border:1px solid var(--bd); background:#fff; border-radius:8px; font-size:13px; }
+  .msg { padding:10px 12px; border-radius:8px; font-size:14px; margin-top:10px; white-space:pre-wrap; }
+  .msg.ok { background:#e6f4ea; color:#137333; } .msg.err { background:#fce8e6; color:var(--warn); }
+  .kv { display:flex; font-size:14px; padding:3px 0; } .kv b { width:84px; color:var(--mut); font-weight:400; flex:none; }
+  .wait { border:1px solid var(--bd); border-radius:9px; padding:10px; margin-top:8px; }
+  .badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:12px; background:#eef1f4; color:#3c4043; margin-right:5px; }
+  .badge.on { background:var(--pri-light); color:var(--pri); }
+  .rank { font-size:20px; font-weight:700; color:var(--pri); }
+  .muted { color:var(--mut); font-size:12px; }
+  .hint { color:var(--pri); font-size:12px; margin-left:4px; }
+  input.bad { border-color:var(--warn) !important; background:#fff6f5; }
+  h3 { margin:16px 0 6px; font-size:15px; } h3 .muted { font-weight:400; }
+  .brow { display:flex; align-items:center; gap:8px; padding:6px 4px; border-top:1px solid #eef1f4; font-size:14px; }
+  .brow .n { width:26px; text-align:right; color:var(--pri); font-weight:700; }
+  .hide { display:none; }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:1000; }
+  .modal { background:#fff; color:#222; border-radius:12px; padding:22px 20px 16px; width:min(360px,90vw); box-shadow:0 8px 30px rgba(0,0,0,.25); text-align:center; }
+  .modal h3 { margin:0 0 10px; font-size:18px; }
+  .modal .mbody { white-space:pre-line; font-size:14px; color:#444; margin-bottom:16px; text-align:left; }
+  .modal button { width:100%; padding:11px; font-size:15px; }
+  .newb { display:inline-block; background:#e8590c; color:#fff; border-radius:8px; padding:0 6px; font-size:11px; margin-left:4px; vertical-align:middle; }
+  /* 권한 확인(api_bootstrap) 전에는 탭·본문을 숨겨 다른 역할 화면이 비치지 않게 한다 */
+  body.booting nav, body.booting main { visibility:hidden; }
+  #bootmsg { display:none; text-align:center; color:var(--mut); padding:40px 10px; }
+  body.booting #bootmsg { display:block; }
+  /* 공개 순번 조회 화면 */
+  #pub { display:none; max-width:480px; margin:24px auto; padding:0 14px; }
+  #pub .pub-title { text-align:center; font-size:18px; font-weight:700; margin-bottom:4px; }
+  #pub .pub-sub { text-align:center; color:var(--mut); font-size:13px; margin-bottom:18px; }
+  #pub_result .area-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid #eef1f4; }
+  #pub_result .area-row:last-child { border-bottom:none; }
+  #pub_result .area-name { font-size:15px; font-weight:600; }
+  #pub_result .area-rank { font-size:26px; font-weight:700; color:var(--pri); }
+  #pub_result .rank-unit { font-size:14px; color:var(--mut); font-weight:400; }
+  .spin { color:var(--mut); font-size:13px; padding:10px 0; }
+  .statlbl { font-size:13px; color:var(--mut); font-weight:600; }
+  .sbar { display:flex; height:14px; border-radius:7px; overflow:hidden; background:#eef1f4; margin:5px 0; }
+  .sbar span { display:block; }
+  .brow2 { display:flex; align-items:center; gap:8px; font-size:13px; margin:3px 0; }
+  .brow2 .bl { width:52px; color:var(--mut); flex:none; text-align:right; }
+  .brow2 .bn { width:30px; text-align:right; flex:none; font-weight:600; }
+  .hbar { flex:1; height:12px; background:#eef1f4; border-radius:6px; overflow:hidden; }
+  .hbar span { display:block; height:100%; background:var(--pri); }
+  .twrap { overflow-x:auto; border:1px solid var(--bd); border-radius:10px; background:#fff;
+    width:100vw; max-width:calc(100vw - 20px); margin-left:calc(50% - 50vw + 10px); }
+  @media (min-width:800px) { .twrap { max-width:calc(100vw - 40px); margin-left:calc(50% - 50vw + 20px); } }
+  table.ro { border-collapse:collapse; width:100%; font-size:13px; white-space:nowrap; }
+  table.ro th, table.ro td { padding:7px 9px; border-bottom:1px solid #eef1f4; text-align:left; vertical-align:top; }
+  table.ro th { background:#f0f5f4; color:var(--mut); font-weight:600; position:sticky; top:0; z-index:2; box-shadow:inset 0 -1px 0 var(--bd); }
+  /* 명단 표: 표 안에서 세로 스크롤 → 머리글(대기번호·이용인번호…) 고정 */
+  .twrap { max-height:calc(100vh - 120px); overflow:auto; }
+  .chkpair { display:flex; gap:6px; }
+  .chkpair label { flex:1; display:flex; align-items:center; gap:6px; margin:0; border:1px solid var(--bd); border-radius:8px; padding:9px 10px; white-space:nowrap; font-weight:400; }
+  .chkpair input { width:auto; margin:0; }
+  table.ro td.wrap { white-space:pre-wrap; max-width:220px; }
+  table.ro tr:hover td { background:#fafbfc; }
+  table.ro select { width:auto; padding:5px 6px; font-size:12px; display:inline-block; }
+  table.ro td.stack { white-space:normal; }
+  .stackcell { display:flex; flex-direction:column; gap:5px; min-width:92px; }
+  .stackcell select, .stackcell button { width:100%; }
+  .rofilters { display:flex; flex-wrap:wrap; gap:8px; }
+  .rofilters > div { flex:1; min-width:110px; }
+  .rofilters label { margin:8px 0 3px; }
+</style>
+</head>
+<body class="booting">
+<header><b id="hd_title">치료 대기자 관리</b><span id="who"></span></header>
+<div id="bootmsg">권한 확인 중…</div>
+
+<!-- 공개 순번 조회 (미로그인 전용) -->
+<div id="pub">
+  <div class="pub-title">치료 대기 순번 조회</div>
+  <div class="pub-sub">용인시수지장애인복지관</div>
+  <div class="card">
+    <label>이름 <span class="muted">(주민등록상 이름)</span></label>
+    <input type="text" id="p_name" placeholder="홍길동" autocomplete="off" oninput="pubNameChange()" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)pubSearch()">
+    <label>생년월일</label>
+    <input type="text" id="p_dob" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)pubSearch()">
+    <div id="p_dob_hint" class="msg err" style="display:none">이름만으로는 조회할 수 없습니다. 생년월일도 함께 입력해 주세요.</div>
+    <button class="act" onclick="pubSearch()">순번 조회</button>
+    <div id="p_msg"></div>
+  </div>
+  <div id="pub_result"></div>
+  <div class="muted" style="text-align:center;font-size:12px;margin-top:16px">
+    문의: 통합맞춤지원팀 (031-270-0280)
+  </div>
+</div>
+<nav>
+  <button data-tab="in" id="nav_in" class="on">입력</button>
+  <button data-tab="se" id="nav_se">검색</button>
+  <button data-tab="bo" id="nav_bo">현황</button>
+  <button data-tab="ro" id="nav_ro" class="hide">명단 조회</button>
+  <button data-tab="im" id="nav_im" class="hide">가져오기</button>
+</nav>
+<main>
+
+  <!-- 입력 -->
+  <section id="in">
+    <div class="card">
+      <label>이용인번호 (기존 복지관번호) <span class="hint">예) 2026-001</span></label>
+      <div class="row">
+        <div style="flex:2"><input type="text" id="i_no" autocomplete="off" inputmode="numeric" placeholder="2026-001" maxlength="8" oninput="autoIyongin(this)" onblur="checkIyongin(true)"></div>
+        <div style="flex:1"><button class="sub" style="width:100%;padding:9px" onclick="lookup()">조회</button></div>
+      </div>
+      <div class="muted">앞에는 연도 4자리, 대시(-) 뒤에는 세 자리 숫자를 입력하세요. (숫자만 입력하면 대시가 자동으로 들어갑니다)</div>
+      <div id="i_found" class="muted"></div>
+      <div class="row">
+        <div><label>이름</label><input type="text" id="i_name"></div>
+        <div><label>생년월일</label><input type="text" id="i_dob" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)"></div>
+      </div>
+      <div class="row">
+        <div><label>성별</label><select id="i_sex"><option value=""></option></select></div>
+        <div><label>연령</label><input type="text" id="i_age" readonly placeholder="생년월일로 자동"></div>
+      </div>
+      <label>핸드폰</label><input type="tel" id="i_phone" placeholder="010-0000-0000" inputmode="numeric" maxlength="13" oninput="autoPhone(this)">
+      <label>장애유형</label><select id="i_dis" onchange="toggleDup()"><option value=""></option></select>
+      <div class="row" id="i_duprow" style="display:none">
+        <div><label>주장애</label><select id="i_ju"><option value=""></option></select></div>
+        <div><label>부장애</label><select id="i_bu"><option value=""></option></select></div>
+      </div>
+      <div class="row">
+        <div><label>장애 정도</label><select id="i_level"><option value=""></option></select></div>
+        <div><label>수급 유무</label><select id="i_benefit" onchange="toggleGam()"><option value=""></option></select></div>
+      </div>
+      <div class="row hide" id="i_gam_wrap">
+        <div><label>감면 사유 <span class="muted">(수급 유무 「유」일 때 필수)</span></label><select id="i_gam"><option value="">선택</option><option>기초생활수급자</option><option>차상위(50%)</option><option>한부모(50%)</option><option>보훈대상자(100%)</option><option>기타</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>사회진단/개별지원계획일</label><input type="text" id="i_sadan" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)"></div>
+        <div><label>사회진단 메모</label><input type="text" id="i_sadanmemo" placeholder="예: 개별지원계획 재수립"></div>
+      </div>
+      <label>신청 치료영역 (복수 선택)</label>
+      <div class="areas" id="i_areas"></div>
+      <div class="row">
+        <div><label>대기일자</label><input type="text" id="i_wdate" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)"></div>
+        <div><label>&nbsp;</label>
+          <div class="chkpair">
+            <label title="종결 후 다시 대기"><input type="checkbox" id="i_re"> 재대기</label>
+            <label><input type="checkbox" id="i_am"> 오전치료 가능</label>
+          </div>
+        </div>
+      </div>
+      <label>상담내용</label><textarea id="i_counsel"></textarea>
+      <label>비고</label><input type="text" id="i_note">
+      <label>입력자 <span class="hint">입력하는 직원 이름 (다음에도 자동으로 채워집니다)</span></label><input type="text" id="i_writer" placeholder="예: 홍길동" maxlength="20">
+      <button class="act" onclick="submitEntry()">대기 등록</button>
+      <div id="i_msg"></div>
+    </div>
+  </section>
+
+  <!-- 검색 -->
+  <section id="se" class="hide">
+    <div class="card">
+      <div class="row">
+        <div><label>이름 <span class="muted">(일부만 입력해도 됨 · 이용인번호도 가능)</span></label><input type="text" id="s_name" onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229)doSearch()"></div>
+        <div><label>생년월일 <span class="muted">(선택)</span></label><input type="text" id="s_dob" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)"></div>
+      </div>
+      <button class="act" onclick="doSearch()">이용인 검색</button>
+      <div id="s_msg"></div>
+    </div>
+    <div id="s_result"></div>
+
+    <div class="card" id="aw_card" style="display:none">
+      <label>영역별 대기명단 (순번순)</label>
+      <div class="row">
+        <div style="flex:2"><select id="aw_area"><option value="">치료영역 선택</option></select></div>
+        <div style="flex:1"><button class="sub" style="width:100%;padding:9px" onclick="loadAreaWaitlist()">불러오기</button></div>
+      </div>
+      <div id="aw_msg"></div>
+    </div>
+    <div id="aw_result"></div>
+  </section>
+
+  <!-- 가져오기 (관리자) -->
+  <section id="im" class="hide">
+    <div class="card">
+      <b>기존 대기자명단 일괄 가져오기</b>
+      <p class="muted" style="margin:6px 0">
+        엑셀을 <b>구글 시트로 변환</b>해서 업로드한 뒤, 그 파일 ID를 넣으세요.<br>
+        각 탭에서 <code>이용자번호 / 이름 / 생년월일 / 성별 / 치료명 / 대기일자 / 장애명 / 상담내용 / 비고</code>
+        헤더를 자동으로 찾습니다. "삭제자·확인완료" 탭은 건너뜁니다.<br>
+        같은 (이용인번호 × 영역) 이 이미 대기중이면 건너뜁니다. 연령 초과자는 넣은 뒤 자동으로 '연령초과' 전환됩니다.
+      </p>
+      <label>원본 구글시트 파일 ID</label>
+      <input type="text" id="im_id" placeholder="docs.google.com/spreadsheets/d/ 다음의 긴 문자열">
+      <label style="display:flex;align-items:center;gap:6px;margin-top:8px">
+        <input type="checkbox" id="im_upd" style="width:auto"> 기존 데이터도 갱신 (이미 등록된 이용인의 정보·상담내용·비고를 원본 값으로 덮어씀)</label>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:4px">
+        <input type="checkbox" id="im_updwd" style="width:auto"> 대기일자도 갱신 (순번이 바뀔 수 있음)</label>
+      <button class="act" onclick="runImport()">가져오기 실행</button>
+      <div id="im_msg"></div>
+      <div id="im_report"></div>
+    </div>
+  </section>
+
+  <!-- 현황 -->
+  <section id="bo" class="hide">
+    <div class="card">
+      <label>치료영역 선택</label>
+      <div class="areas" id="b_areas"></div>
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <button class="sub" onclick="bAreaAll(true)">전체</button>
+        <button class="sub" onclick="bAreaAll(false)">해제</button>
+      </div>
+      <button class="act" onclick="loadBoard()">현황 불러오기</button>
+      <div id="b_msg"></div>
+    </div>
+    <div id="b_result"></div>
+    <div id="b_age"></div>
+  </section>
+
+  <!-- 명단 조회 (담당자 이상) -->
+  <section id="ro" class="hide">
+    <div class="card hide" id="exp_card">
+      <label style="margin-top:0">월말 대기명단 내보내기</label>
+      <p class="muted" style="margin:6px 0">치료영역별로 대기번호·이름·생년월일 3열 xlsx 파일을 만듭니다 (현재 '대기' 상태만, 대기순번 기준). 홈페이지 업로드용.</p>
+      <button class="sub" style="width:100%;padding:9px" onclick="exportWaitlistXlsx()">전체 영역 xlsx 내보내기</button>
+      <div id="exp_msg"></div>
+      <div id="exp_links"></div>
+    </div>
+    <div class="card">
+      <label>치료영역</label>
+      <select id="ro_area"><option value="">치료영역 선택</option><option value="__ALL__">전체 영역 (신규 등록 확인용)</option></select>
+      <button class="act" onclick="loadRosterList()">명단 조회</button>
+      <div id="ro_msg"></div>
+    </div>
+    <div class="card hide" id="ro_fcard">
+      <label style="margin-top:0">필터</label>
+      <div class="rofilters">
+        <div><label>상태</label><select id="ro_f_status" onchange="renderRoster()"><option value="">전체</option></select></div>
+        <div><label>재대기 여부</label><select id="ro_f_re" onchange="renderRoster()">
+          <option value="">전체</option><option value="신규">신규</option><option value="재대기">재대기</option>
+        </select></div>
+        <div><label>성별</label><select id="ro_f_sex" onchange="renderRoster()"><option value="">전체</option></select></div>
+        <div><label>장애유형</label><select id="ro_f_dis" onchange="renderRoster()"><option value="">전체</option></select></div>
+        <div><label>오전치료</label><select id="ro_f_am" onchange="renderRoster()"><option value="">전체</option><option value="가능">가능</option><option value="no">가능 아님(미확인)</option></select></div>
+        <div><label>감면구분</label><select id="ro_f_gam" onchange="renderRoster()"><option value="">전체</option><option>수급</option><option>차상위</option><option>한부모</option><option>보훈</option><option>기타</option><option>없음</option></select></div>
+        <div><label>등록 시기</label><select id="ro_f_reg" onchange="renderRoster()">
+          <option value="">전체</option><option value="0">오늘 등록</option><option value="7">최근 7일 등록</option><option value="30">최근 30일 등록</option>
+        </select></div>
+        <div><label>정렬</label><select id="ro_f_sort" onchange="renderRoster()">
+          <option value="">대기번호순</option><option value="new">최근 등록순</option>
+        </select></div>
+      </div>
+      <div class="row">
+        <div><label>연령(최소)</label><input type="number" id="ro_f_agemin" oninput="renderRoster()"></div>
+        <div><label>연령(최대)</label><input type="number" id="ro_f_agemax" oninput="renderRoster()"></div>
+      </div>
+      <button class="sub" style="margin-top:8px" onclick="resetRosterFilters()">필터 초기화</button>
+    </div>
+    <div id="ro_result"></div>
+  </section>
+
+</main>
+<script>
+// GitHub Pages 모드: google.script.run → fetch() 폴리필
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwatIGoqCv2k1vHJOK6DS3IQj7o5z2gDiEinXca3LcnB1ZeLipIV3hzLLdoX93a_Xs/exec';
+(function() {
+  function gsCall(fn, p, s, f) {
+    fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fn:fn,p:p||{}})})
+      .then(function(r){return r.json();})
+      .then(function(d){if(d.error){if(f)f({message:d.error});else console.error(fn,d.error);}else{if(s)s(d.result);}})
+      .catch(function(e){if(f)f(e);else console.error(fn,e);});
+  }
+  function makeRunner(s,f){
+    return new Proxy({withSuccessHandler:function(cb){return makeRunner(cb,f);},withFailureHandler:function(cb){return makeRunner(s,cb);}},{
+      get:function(t,fn){if(fn in t)return t[fn];return function(p){gsCall(fn,p,s,f);};}
+    });
+  }
+  window.google={script:{run:makeRunner(null,null)}};
+})();
+var PREVIEW_ROLE = '';
+var BOOT = null;
+var SADAN_MONTHS = 36;
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function nl2br(s){ return esc(s).replace(/\n/g,'<br>'); }
+function msg(el, text, kind){ el.innerHTML = text ? '<div class="msg '+(kind||'ok')+'">'+esc(text)+'</div>' : ''; }
+function daysAgo(ymd){ var p=String(ymd).slice(0,10).split('-'); if(p.length<3) return 99999; var d=new Date(+p[0],+p[1]-1,+p[2]); var t=new Date(); t.setHours(0,0,0,0); return Math.round((t-d)/86400000); }
+function today(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function autoPhone(el){
+  var d = el.value.replace(/[^\d]/g,'').slice(0,11), out = d;
+  if(/^02/.test(d)){ // 서울 지역번호
+    if(d.length>9) out = d.slice(0,2)+'-'+d.slice(2,6)+'-'+d.slice(6);
+    else if(d.length>5) out = d.slice(0,2)+'-'+d.slice(2,5)+'-'+d.slice(5);
+    else if(d.length>2) out = d.slice(0,2)+'-'+d.slice(2);
+  } else {
+    if(d.length>10) out = d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);
+    else if(d.length>6) out = d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
+    else if(d.length>3) out = d.slice(0,3)+'-'+d.slice(3);
+  }
+  el.value = out;
+}
+// 이용인번호: YYYY-NNN (연도 4자리 + '-' + 3자리)
+var IYONGIN_RE = /^(19|20)\d{2}-\d{3}$/;
+function autoIyongin(el){
+  var d = el.value.replace(/[^\d]/g,'').slice(0,7);
+  el.value = d.length>4 ? d.slice(0,4)+'-'+d.slice(4) : d;
+  if(IYONGIN_RE.test(el.value)) el.classList.remove('bad');
+}
+function checkIyongin(quiet){
+  var el=$('i_no'), v=el.value.trim();
+  if(!v){ el.classList.remove('bad'); return false; }
+  if(IYONGIN_RE.test(v)){ el.classList.remove('bad'); return true; }
+  el.classList.add('bad');
+  $('i_found').innerHTML='<span style="color:var(--warn)">이용인번호는 2026-001 형태(연도 4자리-숫자 3자리)로 입력해야 합니다.</span>';
+  return false;
+}
+// '홍길동 (id@sujiable.or.kr)' → 홍길동, 예전 행(이메일만) → id
+function writerName(s){
+  s=String(s||'').trim(); if(!s) return '<span class="muted">-</span>';
+  var m=s.match(/^(.*?)\s*\(([^()]*@[^()]*)\)$/);
+  if(m && m[1]) return esc(m[1]);
+  return '<span class="muted">'+esc(s.split('@')[0])+'</span>';
+}
+function lsGet(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+// 날짜 칸 규칙: <input type="date"> 를 쓰지 않는다. 크롬 한국어 화면에서 "2026-11-11-" 처럼 끝에 하이픈이 붙어 보인다.
+// 항상 type="text" + oninput="autoDate(this)" + placeholder="YYYY-MM-DD" 로 만든다. (2026-11-11 재발 후 규칙화)
+function autoDate(el){
+  var v = el.value.replace(/[^\d]/g,'').slice(0,8), out=v;
+  if(v.length>6) out = v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6);
+  else if(v.length>4) out = v.slice(0,4)+'-'+v.slice(4);
+  el.value = out;
+  if(el.id==='i_dob') $('i_age').value = ageOf(out);
+}
+
+// ── 공개 순번 조회 ──────────────────────────────────────────
+function pubNameChange(){
+  // 이름이 채워졌을 때 생년월일 힌트 숨김
+  if($('p_name').value.trim()) $('p_dob_hint').style.display='none';
+}
+function pubSearch(){
+  var name = $('p_name').value.trim();
+  var dob  = $('p_dob').value.trim();
+  $('p_msg').textContent='';
+  $('pub_result').innerHTML='';
+  $('p_dob_hint').style.display='none';
+  if(!name){ showPubMsg('이름을 입력하세요.','err'); return; }
+  if(!dob){ $('p_dob_hint').style.display=''; $('p_dob').focus(); return; }
+  showPubMsg('조회 중…','');
+  google.script.run
+    .withSuccessHandler(function(r){
+      $('p_msg').textContent='';
+      if(!r.found){ showPubMsg('일치하는 대기 정보를 찾을 수 없습니다.\n이름과 생년월일을 다시 확인해 주세요.','err'); return; }
+      var html='<div class="card"><div style="font-size:15px;font-weight:700;margin-bottom:12px">'+esc(r.person.이름)+'님의 대기 현황</div>';
+      if(!r.waits.length){
+        html+='<div class="muted">현재 대기 중인 치료영역이 없습니다.</div>';
+      } else {
+        r.waits.forEach(function(w){
+          html+='<div class="area-row"><span class="area-name">'+esc(w.치료영역)+'</span>'
+              +'<span class="area-rank">'+(w.순번||'-')+'<span class="rank-unit"> 번</span></span></div>';
+        });
+      }
+      html+='</div>';
+      $('pub_result').innerHTML=html;
+    })
+    .withFailureHandler(function(e){ showPubMsg(e.message,'err'); })
+    .api_publicSearch({이름:name, 생년월일:dob});
+}
+function showPubMsg(txt,cls){
+  var el=$('p_msg'); el.className='msg '+(cls||''); el.textContent=txt;
+}
+// ─────────────────────────────────────────────────────────────
+
+// 탭
+Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){
+  b.onclick = function(){
+    Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    ['in','se','bo','ro','im'].forEach(function(t){ $(t).classList.toggle('hide', t!==b.dataset.tab); });
+  };
+});
+
+google.script.run.withSuccessHandler(function(b){
+  BOOT = b;
+  if(b.sadanMonths) SADAN_MONTHS = b.sadanMonths;
+
+  // 공개(미로그인) 접근: 순번 조회 전용 화면으로 전환
+  if(b.role === 'public'){
+    $('hd_title').textContent = '치료 대기 순번 조회';
+    $('nav_in').parentNode.classList.add('hide'); // nav 전체 숨김
+    document.querySelector('main').classList.add('hide');
+    $('pub').style.display = 'block';
+    document.body.classList.remove('booting');
+    return;
+  }
+
+  var roleLabel = {admin:'관리자', staff:'담당자', view:'조회'}[b.role] || '조회';
+  $('who').textContent = b.me + ' · ' + roleLabel + (b.preview ? ' (미리보기)' : '');
+  if(b.isAdmin) $('nav_im').classList.remove('hide');
+  if(b.isAdmin) $('exp_card').classList.remove('hide');
+  if(b.role === 'view'){
+    // 조회 역할: 검색 탭만
+    ['nav_in','nav_bo','nav_ro','nav_im'].forEach(function(id){ var el=$(id); if(el) el.classList.add('hide'); });
+    var seBtn = $('nav_se'); if(seBtn) seBtn.click();
+  }
+  b.sexes.forEach(function(s){ var o=document.createElement('option'); o.value=o.textContent=s; $('i_sex').appendChild(o); });
+  (b.disLevels||[]).forEach(function(s){ var o=document.createElement('option'); o.value=o.textContent=s; $('i_level').appendChild(o); });
+  (b.benefits||[]).forEach(function(s){ var o=document.createElement('option'); o.value=o.textContent=s; $('i_benefit').appendChild(o); });
+  if(b.isStaff){
+    $('aw_card').style.display='';
+    b.areas.forEach(function(a){ var o=document.createElement('option'); o.value=o.textContent=a; $('aw_area').appendChild(o); });
+    $('nav_ro').classList.remove('hide');
+    b.areas.forEach(function(a){ var o=document.createElement('option'); o.value=o.textContent=a; $('ro_area').appendChild(o); });
+    b.statuses.forEach(function(s){ var o=document.createElement('option'); o.value=o.textContent=s; $('ro_f_status').appendChild(o); });
+    b.sexes.forEach(function(s){ var o=document.createElement('option'); o.value=o.textContent=s; $('ro_f_sex').appendChild(o); });
+    (b.disTypes||[]).forEach(function(s){ var o=document.createElement('option'); o.value=o.textContent=s; $('ro_f_dis').appendChild(o); });
+  }
+  (b.disTypes||[]).forEach(function(s){ var o=document.createElement('option'); o.value=o.textContent=s; $('i_dis').appendChild(o); });
+  (b.disBase||[]).forEach(function(s){
+    var o1=document.createElement('option'); o1.value=o1.textContent=s; $('i_ju').appendChild(o1);
+    var o2=document.createElement('option'); o2.value=o2.textContent=s; $('i_bu').appendChild(o2);
+  });
+  b.areas.forEach(function(a){
+    var l=document.createElement('label');
+    l.innerHTML='<input type="checkbox" value="'+esc(a)+'"> '+esc(a);
+    $('i_areas').appendChild(l);
+    var l2=document.createElement('label');
+    l2.innerHTML='<input type="checkbox" value="'+esc(a)+'" checked> '+esc(a);
+    $('b_areas').appendChild(l2);
+  });
+  $('i_wdate').value = today();
+  $('i_writer').value = lsGet('waitlist_writer');
+  $('i_dob').addEventListener('change', function(){ $('i_age').value = ageOf(this.value); });
+  document.body.classList.remove('booting');
+}).withFailureHandler(function(e){
+  document.querySelector('main').innerHTML = '<div class="card"><div class="msg err">'+esc(e.message)+'</div></div>';
+  $('nav_in').parentNode.classList.add('hide');
+  document.body.classList.remove('booting');
+}).api_bootstrap({previewRole: PREVIEW_ROLE});
+
+function ageOf(dob){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob||''); if(!m) return '';
+  var b=new Date(+m[1],+m[2]-1,+m[3]), t=new Date(), a=t.getFullYear()-b.getFullYear();
+  if ((t.getMonth()-b.getMonth()) < 0 || (t.getMonth()===b.getMonth() && t.getDate()<b.getDate())) a--;
+  return a;
+}
+
+function toggleDup(){
+  var on = $('i_dis').value === '중복장애';
+  $('i_duprow').style.display = on ? '' : 'none';
+  if(!on){ $('i_ju').value=''; $('i_bu').value=''; }
+}
+
+// 사회진단 상태 소형 칩 (영역별 대기명단 헤더용)
+function sadanChip(st){
+  if(st==='유효') return '<span class="badge" style="background:#137333;color:#fff">사회진단 유효</span>';
+  if(st==='만료') return '<span class="badge" style="background:#b3261e;color:#fff">사회진단 만료</span>';
+  return '<span class="badge" style="background:#5f6b7a;color:#fff">사회진단 없음</span>';
+}
+
+// 사회진단 이력 (원본 「사회진단」 탭에서 연동) — 한 사람 여러 번 = 재진단(원칙 3년마다)
+function sadanHist(p, short){
+  var h = p.사회진단이력 || [];
+  if(!h.length) return "";
+  if(short) return "<br><span class=\"muted\">진단 "+h.length+"회"+(h.length>1?" (재진단 "+(h.length-1)+")":"")+"</span>";
+  var items = h.map(function(x,i){ return esc(x.진단일)+" <span class=\"muted\">("+(i===0?"최초":"재진단")+(x.진단자?" · "+esc(x.진단자):"")+")</span>"; });
+  return "<div class=\"kv\"><b>진단 이력</b>"+items.join("<br>")+"</div>"
+    +(p.재진단예정?"<div class=\"kv\"><b>재진단 예정</b>"+esc(p.재진단예정)+(p.사회진단상태==="만료"?" <span class=\"badge\" style=\"background:#b3261e;color:#fff\">지남</span>":"")+"</div>":"");
+}
+
+// 사회진단/개별지원계획 상태 뱃지 (검색 결과 상단)
+function sadanBadge(p){
+  var st = p.사회진단상태, mo = SADAN_MONTHS;
+  var bg, txt;
+  if(st==='유효'){ bg='#137333'; txt='사회진단/지원계획 '+esc(p.사회진단일)+' · '+mo/12+'년 이내 (유효)'; }
+  else if(st==='만료'){ bg='#b3261e'; txt='사회진단/지원계획 '+esc(p.사회진단일)+' · '+mo/12+'년 경과 — 재실시 필요'; }
+  else { bg='#5f6b7a'; txt='사회진단/지원계획 이력 없음 — 확인 필요'; }
+  return '<div style="background:'+bg+';color:#fff;padding:7px 12px;border-radius:8px;font-size:13px;margin-bottom:10px">'+txt+'</div>';
+}
+
+// 입력 - 이용인번호 조회
+function lookup(){
+  var no = $('i_no').value.trim();
+  if(!no){ $('i_found').textContent=''; return; }
+  if(!checkIyongin()) return;
+  $('i_found').textContent = '조회 중…';
+  google.script.run.withSuccessHandler(function(u){
+    if(!u){ $('i_found').textContent = '신규 이용인 — 인적사항을 입력하세요.'; return; }
+    $('i_found').textContent = '기존 이용인 — 인적사항을 불러왔습니다.';
+    $('i_name').value=u.이름||''; $('i_dob').value=u.생년월일||''; $('i_sex').value=u.성별||'';
+    $('i_phone').value=u.핸드폰||''; $('i_dis').value=u.장애유형||''; $('i_age').value=u.연령||ageOf(u.생년월일);
+    $('i_level').value=u.장애정도||''; $('i_benefit').value=u.수급유무||'';
+    setGam(u.감면구분||'');
+    $('i_ju').value=u.주장애||''; $('i_bu').value=u.부장애||''; toggleDup();
+    $('i_sadan').value=u.사회진단일||''; $('i_sadanmemo').value=u.사회진단메모||''; $('i_am').checked=(u.오전가능==='가능');
+  }).withFailureHandler(function(e){ $('i_found').textContent = e.message; }).api_lookupUser(no);
+}
+
+function submitEntry(){
+  if(!checkIyongin()){ msg($('i_msg'),'이용인번호를 2026-001 형태로 입력하세요.','err'); $('i_no').focus(); return; }
+  var writer = $('i_writer').value.trim();
+  if(!writer){ msg($('i_msg'),'입력자(직원 이름)를 입력하세요.','err'); $('i_writer').focus(); return; }
+  if($('i_benefit').value==='유' && !$('i_gam').value){ msg($('i_msg'),'수급 유무가 「유」이면 감면 사유를 선택하세요.','err'); $('i_gam').focus(); return; }
+  lsSet('waitlist_writer', writer);
+  var areas = Array.prototype.filter.call($('i_areas').querySelectorAll('input:checked'), function(){return true;}).map(function(c){return c.value;});
+  var p = {
+    이용인번호:$('i_no').value.trim(), 이름:$('i_name').value.trim(), 생년월일:$('i_dob').value,
+    성별:$('i_sex').value, 핸드폰:$('i_phone').value.trim(), 장애유형:$('i_dis').value,
+    주장애:$('i_ju').value, 부장애:$('i_bu').value,
+    장애정도:$('i_level').value, 수급유무:$('i_benefit').value,
+    감면구분:($('i_benefit').value==='유' ? $('i_gam').value : ''),
+    사회진단일:$('i_sadan').value, 사회진단메모:$('i_sadanmemo').value.trim(),
+    영역:areas, 대기일자:$('i_wdate').value, 재대기:$('i_re').checked, 오전가능:$('i_am').checked,
+    상담내용:$('i_counsel').value.trim(), 비고:$('i_note').value.trim(), 입력자:writer
+  };
+  msg($('i_msg'), '등록 중…', 'ok');
+  google.script.run.withSuccessHandler(function(r){
+    var t = '등록 완료.\n추가된 영역: ' + (r.added.length? r.added.join(', ') : '(없음)');
+    if(r.skipped.length) t += '\n이미 대기중이라 건너뜀: ' + r.skipped.join(', ');
+    msg($('i_msg'), '');
+    var body = (r.added.length ? '추가된 영역: ' + r.added.join(', ') : '추가된 영역 없음');
+    if(r.skipped.length) body += '\n이미 대기중이라 건너뜀: ' + r.skipped.join(', ');
+    showModal('등록이 완료되었습니다', body, clearEntryForm);
+  }).withFailureHandler(function(e){ msg($('i_msg'), e.message, 'err'); }).api_addEntries(p);
+}
+
+// 등록 완료 팝업 (확인을 눌러야 닫힘)
+function showModal(title, body, onOk){
+  var bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = '<div class="modal"><h3>'+esc(title)+'</h3><div class="mbody">'+esc(body||'')+'</div><button class="act" id="modal_ok">확인</button></div>';
+  document.body.appendChild(bg);
+  var ok = document.getElementById('modal_ok'); ok.focus();
+  ok.onclick = function(){ document.body.removeChild(bg); if(onOk) onOk(); };
+}
+// 확인/취소 팝업 (브라우저 기본 confirm 은 위에 구글 주소가 떠서 화면 안 팝업으로 바꿈)
+function askConfirm(text, onOk){
+  var bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = '<div class="modal"><div class="mbody" style="white-space:pre-wrap">'+esc(text)+'</div>'
+    + '<div style="display:flex;gap:8px"><button class="sub" id="ask_no" style="flex:1">취소</button><button class="act" id="ask_ok" style="flex:1;margin-top:0">확인</button></div></div>';
+  document.body.appendChild(bg);
+  var close = function(){ if(bg.parentNode) document.body.removeChild(bg); };
+  document.getElementById('ask_no').onclick = close;
+  var ok = document.getElementById('ask_ok'); ok.focus();
+  ok.onclick = function(){ close(); onOk(); };
+}
+// 상태 변경 공통: '종결'이면 재대기 여부와 재대기 날짜를 묻는다 (2026-11-11)
+function changeStatusFlow(id, st, after){
+  var send = function(extra){
+    var p = {대기ID:id, 대기상태:st}; for (var k in extra) p[k]=extra[k];
+    google.script.run.withSuccessHandler(function(r){
+      if (r && r.rewait) showModal('종결 처리했습니다', '같은 영역에 재대기를 새로 등록했습니다.', after);
+      else after();
+    }).withFailureHandler(function(e){ alert(e.message); }).api_changeStatus(p);
+  };
+  if (st !== '종결') { askConfirm('상태를 "'+st+'" (으)로 변경할까요?', function(){ send({}); }); return; }
+  var t = new Date(), today = t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
+  var bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = '<div class="modal"><h3>치료 종결</h3>'
+    + '<div class="mbody">종결한 뒤 같은 영역에 다시 대기할까요?</div>'
+    + '<label style="display:block;margin:6px 0"><input type="radio" name="jg_rw" value="0" checked> 재대기 안 함</label>'
+    + '<label style="display:block;margin:6px 0"><input type="radio" name="jg_rw" value="1"> 재대기 함</label>'
+    + '<div id="jg_dbox" style="display:none;margin:6px 0 10px">재대기 날짜 <input type="text" id="jg_date" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)" value="'+today+'" style="width:130px"></div>'
+    + '<div style="display:flex;gap:8px"><button class="sub" id="jg_no" style="flex:1">취소</button><button class="act" id="jg_ok" style="flex:1;margin-top:0">종결</button></div></div>';
+  document.body.appendChild(bg);
+  var close = function(){ if(bg.parentNode) bg.parentNode.removeChild(bg); };
+  bg.querySelectorAll('input[name=jg_rw]').forEach(function(r){ r.onchange = function(){
+    document.getElementById('jg_dbox').style.display = (this.value==='1' && this.checked) ? 'block' : 'none'; }; });
+  document.getElementById('jg_no').onclick = close;
+  document.getElementById('jg_ok').onclick = function(){
+    var rw = bg.querySelector('input[name=jg_rw]:checked').value === '1';
+    var d = document.getElementById('jg_date').value;
+    if (rw && !/^\d{4}-\d{2}-\d{2}$/.test(d)) { alert('재대기 날짜를 고르세요.'); return; }
+    close(); send(rw ? {재대기:true, 재대기일자:d} : {});
+  };
+}
+// 오류 알림도 화면 안 팝업으로
+window.alert = function(t){ showModal('알림', String(t == null ? '' : t)); };
+// 입력 양식 전체 비우기 (입력자 이름은 남김, 대기일자는 오늘로)
+function clearEntryForm(){
+  ['i_no','i_name','i_dob','i_age','i_phone','i_sadan','i_sadanmemo','i_counsel','i_note'].forEach(function(id){ $(id).value=''; });
+  ['i_sex','i_dis','i_ju','i_bu','i_level','i_benefit','i_gam'].forEach(function(id){ $(id).value=''; });
+  toggleGam();
+  $('i_areas').querySelectorAll('input:checked').forEach(function(c){ c.checked=false; });
+  $('i_re').checked=false; $('i_am').checked=false;
+  $('i_wdate').value = today();
+  $('i_found').innerHTML=''; msg($('i_msg'),'');
+  toggleDup();
+  window.scrollTo(0,0); $('i_no').focus();
+}
+
+// 검색
+// 검색: 이름 일부(괄호 안 포함, 띄어쓰기 무시) 또는 이용인번호. 생년월일은 선택(넣으면 좁혀짐).
+// 여러 명이면 후보 목록 → 하나 고르면 그 사람 상세.
+// SEARCH_SEQ: 늦게 도착한 이전 검색 응답이 새 결과를 덮어쓰지 않게 한다.
+// LAST_Q: 상태변경·상담추가 뒤 새로고침할 때, 입력칸을 다시 읽지 않고 마지막으로 본 검색(고른 후보 포함)을 그대로 다시 부른다.
+var SEARCH_SEQ = 0, LAST_Q = null;
+function doSearch(){
+  // 한글 입력 중(조합 중)인 글자를 확정시킨 뒤 읽는다
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  setTimeout(function(){
+    var name=$('s_name').value.trim(), dob=$('s_dob').value.trim();
+    if(name.replace(/\s+/g,'').length<2){ msg($('s_msg'),'이름(또는 이용인번호)을 2글자 이상 입력하세요.','err'); return; }
+    runSearch({이름:name, 생년월일:dob});
+  }, 0);
+}
+function pickSearch(no){ runSearch({이용인번호:no}); }
+function refreshSearch(){ if(LAST_Q) runSearch(LAST_Q); else doSearch(); }
+function renderCandidates(list, more){
+  var h='<div class="card"><h3>검색 결과 <span class="muted">'+list.length+'명'+(more?' (일부만 표시 — 생년월일을 넣으면 좁혀집니다)':'')+'</span></h3>'
+    +'<div class="muted" style="margin-bottom:6px">찾으시는 이용인을 눌러 주세요.</div>';
+  list.forEach(function(c){
+    h+='<div class="brow" style="cursor:pointer;padding:8px 4px;border-top:1px solid #eee" onclick="pickSearch(\''+esc(c.이용인번호)+'\')">'
+      +'<b>'+esc(c.이름)+'</b> <span class="muted">'+esc(c.생년월일||'-')+' · '+esc(c.이용인번호)+'</span><br>'
+      +(c.영역.length?c.영역.map(function(a){return '<span class="badge on">'+esc(a)+'</span>';}).join(' '):'<span class="muted">대기 중인 치료 없음</span>')
+      +'</div>';
+  });
+  h+='</div>';
+  $('s_result').innerHTML=h;
+}
+function runSearch(q){
+  q.as=(BOOT&&BOOT.role)||'view';
+  var seq = ++SEARCH_SEQ;
+  msg($('s_msg'),'검색 중…','ok'); $('s_result').innerHTML='';
+  google.script.run.withSuccessHandler(function(res){
+    if(seq !== SEARCH_SEQ) return;   // 그 사이 새 검색을 했으면 이 응답은 버린다
+    msg($('s_msg'),'');
+    if(res.candidates){ LAST_Q = null; renderCandidates(res.candidates, res.more); return; }
+    if(!res.found){
+      LAST_Q = null;
+      $('s_result').innerHTML='<div class="card">일치하는 이용인이 없습니다.'
+        +(q.생년월일?'<div class="muted" style="margin-top:6px">생년월일('+esc(q.생년월일)+')도 함께 찾았습니다. 생년월일 칸을 비우고 다시 검색해 보세요.</div>':'')+'</div>';
+      return;
+    }
+    LAST_Q = {이용인번호: (res.person && res.person.이용인번호) || q.이용인번호, 이름: q.이름, 생년월일: q.생년월일};
+    if(!LAST_Q.이용인번호) LAST_Q = {이름: q.이름, 생년월일: q.생년월일};
+    if(res.view){
+      var vp=res.person, vh='<div class="card"><div class="kv"><b>이름</b>'+esc(vp.이름)+'</div>';
+      if(!res.waits.length){ vh+='<div class="muted" style="margin-top:6px">현재 대기 중인 치료가 없습니다.</div>'; }
+      else {
+        vh+='<h3>대기 현황</h3>';
+        res.waits.forEach(function(w){
+          vh+='<div class="brow"><span class="badge on">'+esc(w.치료영역)+'</span> '
+            +'<span class="rank">'+esc(w.순번)+'</span> <span class="muted">번째 / 총 '+esc(w.영역대기총원)+'명</span></div>';
+        });
+      }
+      vh+='</div>';
+      $('s_result').innerHTML=vh;
+      return;
+    }
+    var p=res.person, h='<div class="card">';
+    h+=sadanBadge(p);
+    h+='<div class="kv"><b>이용인번호</b>'+esc(p.이용인번호)+'</div>';
+    h+='<div class="kv"><b>이름</b>'+esc(p.이름)+' ('+esc(p.연령)+'세, '+esc(p.성별||'-')+')</div>';
+    h+='<div class="kv"><b>생년월일</b>'+esc(p.생년월일)+'</div>';
+    h+='<div class="kv"><b>핸드폰</b>'+esc(p.핸드폰||'-')+'</div>';
+    h+='<div class="kv"><b>오전치료</b>'+(p.오전가능?'가능':'-')+'</div>';
+    var disTxt = esc(p.장애유형||'-');
+    if(p.장애유형==='중복장애' && (p.주장애||p.부장애)) disTxt += ' <span class="muted">(주: '+esc(p.주장애||'-')+' / 부: '+esc(p.부장애||'-')+')</span>';
+    h+='<div class="kv"><b>장애유형</b>'+disTxt+'</div>';
+    h+='<div class="kv"><b>장애 정도</b>'+esc(p.장애정도||'-')+'</div>';
+    h+='<div class="kv"><b>수급 유무</b>'+esc(p.수급유무||'-')+(p.감면구분?' <span class="muted">('+esc(p.감면구분)+')</span>':'')+'</div>';
+    h+='<div class="kv"><b>사회진단</b>'+(p.사회진단일?esc(p.사회진단일):'이력 없음')
+      +(p.사회진단메모?(' <span class="muted">'+esc(p.사회진단메모)+'</span>'):'')+'</div>';
+    h+=sadanHist(p);
+    if(BOOT && BOOT.isStaff){
+      var siy=esc(p.이용인번호);
+      h+='<div style="margin-top:4px">'
+        +'<button class="sub" onclick="toggleSadanSearch(\''+siy+'\')">사회진단 추가/수정</button>'
+        +'<div id="sdf_'+siy+'" class="hide" style="margin-top:6px;border:1px solid var(--bd);border-radius:8px;padding:8px">'
+          +'<div class="row"><div style="flex:1"><input type="text" id="sdsd_'+siy+'" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)" value="'+esc(p.사회진단일||'')+'"></div></div>'
+          +'<textarea id="sdsm_'+siy+'" placeholder="사회진단/개별지원계획 메모" style="margin-top:6px">'+esc(p.사회진단메모||'')+'</textarea>'
+          +'<button class="sub" style="width:100%;margin-top:6px" onclick="submitSadanSearch(\''+siy+'\')">사회진단 저장</button>'
+          +'<div id="sdsmsg_'+siy+'"></div>'
+        +'</div></div>';
+    }
+    h+='<h3>대기 내역 <span class="muted">'+res.waits.length+'건</span></h3>';
+    res.waits.forEach(function(w){
+      h+='<div class="wait">';
+      h+='<div><span class="badge on">'+esc(w.치료영역)+'</span>';
+      h+='<span class="badge">'+esc(w.대기상태)+'</span>';
+      h+='<span class="badge">'+esc(w.재대기여부)+'</span>';
+      if(w.연령경고) h+='<span class="badge" style="background:'+(BUCKET_COLOR[w.연령경고]||'#b3261e')+';color:#fff">연령 '+esc(w.연령경고)+'</span>';
+      h+='</div>';
+      if(w.대기상태==='대기') h+='<div style="margin:6px 0"><span class="rank">'+esc(w.순번)+'</span> <span class="muted">/ '+esc(w.영역대기총원)+'명 중</span></div>';
+      h+='<div class="kv"><b>대기일자</b>'+esc(w.대기일자)+'</div>';
+      if(w.제한도래일) h+='<div class="kv"><b>연령제한</b>'+esc(w.제한도래일)+' 도래'+(w.연령경고?(' ('+esc(w.연령경고)+')'):'')+'</div>';
+      if(w.상담내용) h+='<div class="kv"><b>상담내용</b><span style="white-space:pre-wrap">'+nl2br(w.상담내용)+'</span></div>';
+      if(w.비고) h+='<div class="kv"><b>비고</b>'+esc(w.비고)+'</div>';
+      h+='<div class="muted">'+esc(w.등록일시)+' · 입력자 '+esc(w.등록자)+'</div>';
+      if(BOOT && BOOT.isStaff){
+        h+='<div style="margin-top:8px;display:flex;gap:6px">';
+        h+='<select id="st_'+esc(w.대기ID)+'" style="flex:1">'+BOOT.statuses.map(function(s){return '<option'+(s===w.대기상태?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select>';
+        h+='<button class="sub" onclick="chgStatus(\''+esc(w.대기ID)+'\')">상태변경</button></div>';
+        if(w.대기상태==='대기') h+='<div style="margin-top:6px"><button class="sub" onclick="extendWait(\''+esc(w.대기ID)+'\')">대기연장(맨 뒤로)</button></div>';
+        h+=consultBox(w.대기ID, 'search', p.오전가능);
+        if(w.상담내용) h+='<div style="margin-top:6px"><button class="sub" onclick="toggleRow(\'sce_'+esc(w.대기ID)+'\')">✎ 상담내용 수정·삭제</button><div id="sce_'+esc(w.대기ID)+'" class="hide" style="margin-top:6px">'+consultEditForm(w, 'search')+'</div></div>';
+      }
+      h+='</div>';
+    });
+    if(BOOT && BOOT.isStaff) h+=addAreaBox(p, res.waits);
+    h+='</div>';
+    $('s_result').innerHTML=h;
+  }).withFailureHandler(function(e){ if(seq === SEARCH_SEQ) msg($('s_msg'), e.message, 'err'); }).api_search(q);
+}
+
+// 검색 화면: 기존 이용인에게 치료 추가 대기 (기본정보는 그대로, 대기 건만 추가)
+var _aaOpenIds = []; // 현재 대기 중인 영역의 대기ID 목록 (공통 상담 추가용)
+function addAreaBox(p, waits){
+  var open = {};
+  _aaOpenIds = [];
+  (waits||[]).forEach(function(w){ if(w.대기상태==='대기'){ open[w.치료영역]=true; _aaOpenIds.push(w.대기ID); } });
+  var avail = (BOOT.areas||[]).filter(function(a){ return !open[a]; });
+  var h='<div class="wait" style="background:#f7f5fd;border-color:#d9d3ee"><h3 style="margin-top:0">치료 추가 대기</h3>';
+  // 공통 상담 추가 섹션 (대기 중인 영역이 있을 때)
+  if(_aaOpenIds.length > 0){
+    h+='<div style="background:#fffbea;border:1px solid #e6c800;border-radius:6px;padding:10px;margin-bottom:12px">';
+    h+='<div style="font-weight:600;margin-bottom:4px">공통 상담 추가</div>';
+    h+='<div class="muted" style="margin-bottom:6px">영역 선택 없이 상담내용만 입력하면 현재 대기 중인 '+_aaOpenIds.length+'개 영역에 공통으로 추가됩니다.</div>';
+    h+='<textarea id="aa_common_counsel" rows="2" placeholder="모든 대기 영역에 공통으로 추가할 상담 내용"></textarea>';
+    h+='<div style="display:flex;align-items:center;gap:10px;margin-top:6px">';
+    h+='<button class="sub" onclick="addCommonConsult()">대기 중인 '+_aaOpenIds.length+'개 영역에 상담 추가</button>';
+    h+='<label style="display:flex;align-items:center;gap:5px;font-size:0.9em"><input type="checkbox" id="aa_common_am" style="width:auto">오전치료 가능</label>';
+    h+='</div><div id="aa_common_msg"></div></div>';
+  }
+  if(!avail.length){ return h+'<div class="muted">모든 치료영역에 이미 대기 중입니다.</div></div>'; }
+  h+='<div class="muted" style="margin-bottom:6px">기본정보는 그대로 두고, 고른 영역만 대기로 추가합니다. (지금 대기 중인 영역은 목록에서 뺐습니다)</div>';
+  h+='<div class="areas" id="aa_areas">'+avail.map(function(a){ return '<label><input type="checkbox" value="'+esc(a)+'">'+esc(a)+'</label>'; }).join('')+'</div>';
+  h+='<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'
+    +'<div style="flex:1;min-width:130px"><label>대기일자</label><input type="text" id="aa_date" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)" value="'+today()+'"></div>'
+    +'<div style="flex:1;min-width:130px"><label>입력자</label><input type="text" id="aa_writer" maxlength="20" placeholder="예: 홍길동" value="'+esc(lsGet('waitlist_writer'))+'"></div></div>';
+  h+='<div style="display:flex;gap:12px;margin-top:4px">';
+  h+='<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="aa_re" style="width:auto">재대기</label>';
+  h+='<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="aa_am" style="width:auto">오전치료 가능</label>';
+  h+='</div>';
+  h+='<label>상담내용</label><textarea id="aa_counsel" rows="2"></textarea>';
+  h+='<button class="act" style="margin-top:8px" onclick="addAreas(\''+esc(p.이용인번호)+'\')">대기 추가</button><div id="aa_msg"></div></div>';
+  return h;
+}
+function addAreas(no){
+  var areas = Array.prototype.slice.call($('aa_areas').querySelectorAll('input:checked')).map(function(c){ return c.value; });
+  var writer = $('aa_writer').value.trim();
+  if(!areas.length){ msg($('aa_msg'),'추가할 치료영역을 1개 이상 선택하세요.','err'); return; }
+  if(!writer){ msg($('aa_msg'),'입력자(직원 이름)를 입력하세요.','err'); $('aa_writer').focus(); return; }
+  lsSet('waitlist_writer', writer);
+  msg($('aa_msg'),'추가하는 중…','ok');
+  var amEl = $('aa_am');
+  google.script.run.withSuccessHandler(function(r){
+    var t = r.added.length ? (r.added.join(', ')+' 대기를 추가했습니다.') : '추가된 영역이 없습니다.';
+    if(r.skipped.length) t += ' (이미 대기 중이라 건너뜀: '+r.skipped.join(', ')+')';
+    alertOk(t);
+  }).withFailureHandler(function(e){ msg($('aa_msg'), e.message, 'err'); })
+    .api_addAreas({이용인번호:no, 영역:areas, 대기일자:$('aa_date').value, 입력자:writer, 재대기:$('aa_re').checked, 상담내용:$('aa_counsel').value.trim(), 오전가능: amEl ? amEl.checked : false});
+}
+// 공통 상담 추가: 영역 선택 없이 현재 대기 중인 모든 영역에 상담 내용 추가
+function addCommonConsult(){
+  var ids = _aaOpenIds || [];
+  if(!ids.length){ return; }
+  var text = ($('aa_common_counsel')||{}).value; text = (text||'').trim();
+  if(!text){ msg($('aa_common_msg'),'상담 내용을 입력하세요.','err'); if($('aa_common_counsel')) $('aa_common_counsel').focus(); return; }
+  var dateEl = $('aa_date'), amEl = $('aa_common_am');
+  var date = (dateEl && dateEl.value) ? dateEl.value : today();
+  var am = amEl ? amEl.checked : false;
+  var remaining = ids.slice(), done = 0;
+  function next(){
+    if(!remaining.length){ msg($('aa_common_msg'), done+'개 영역에 상담 내용을 추가했습니다.', 'ok'); refreshSearch(); return; }
+    var id = remaining.shift();
+    google.script.run
+      .withSuccessHandler(function(){ done++; next(); })
+      .withFailureHandler(function(e){ msg($('aa_common_msg'), e.message, 'err'); })
+      .api_appendConsult({대기ID:id, 날짜:date, 내용:text, 오전가능:am});
+  }
+  next();
+}
+function alertOk(t){ refreshSearch(); setTimeout(function(){ var m=$('s_msg'); if(m) msg(m, t, 'ok'); }, 0); }
+
+function chgStatus(id){
+  var st = $('st_'+id).value;
+  changeStatusFlow(id, st, refreshSearch);
+}
+
+function extendWait(id){
+  askConfirm('이 대기건을 해당 영역 맨 뒤로 보낼까요?\n대기일자가 오늘로 갱신됩니다.', function(){
+    google.script.run.withSuccessHandler(function(r){ refreshSearch(); })
+      .withFailureHandler(function(e){ alert(e.message); })
+      .api_extendWait({대기ID:id});
+  });
+}
+
+// 상담내용 이어쓰기 UI
+function consultBox(id, ctx, am){
+  var e=esc(id);
+  return '<div style="margin-top:6px">'
+    +'<button class="sub" onclick="toggleConsult(\''+e+'\')">＋ 상담내용 추가</button>'
+    +'<div id="cf_'+e+'" class="hide" style="margin-top:6px;border:1px solid var(--bd);border-radius:8px;padding:8px">'
+      +'<div class="row"><div style="flex:1">'
+        +'<input type="text" id="cd_'+e+'" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)"></div></div>'
+      +'<textarea id="cc_'+e+'" placeholder="상담 내용" style="margin-top:6px"></textarea>'
+      +'<label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:normal"><input type="checkbox" id="ca_'+e+'"'+(am?' checked':'')+' style="width:auto"> 오전치료 가능 <span class="muted">(이용인 기준, 모든 영역에 반영)</span></label>'
+      +'<button class="sub" style="width:100%;margin-top:6px" onclick="submitConsult(\''+e+'\',\''+ctx+'\')">상담내용 입력</button>'
+      +'<div id="cm_'+e+'"></div>'
+    +'</div></div>';
+}
+// 상담내용 이어쓰기 UI — 표(td) 안에 넣을 때는 별도 토글 버튼이 이미 있으므로 입력폼만 반환
+function consultFormOnly(id, am){
+  var e=esc(id);
+  return '<div id="cf_'+e+'" class="hide" style="border:1px solid var(--bd);border-radius:8px;padding:8px">'
+      +'<div class="row"><div style="flex:1">'
+        +'<input type="text" id="cd_'+e+'" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)"></div></div>'
+      +'<textarea id="cc_'+e+'" placeholder="상담 내용" style="margin-top:6px"></textarea>'
+      +'<label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:normal"><input type="checkbox" id="ca_'+e+'"'+(am?' checked':'')+' style="width:auto"> 오전치료 가능 <span class="muted">(이용인 기준, 모든 영역에 반영)</span></label>'
+      +'<button class="sub" style="width:100%;margin-top:6px" onclick="submitConsult(\''+e+'\',\'roster\')">상담내용 입력</button>'
+      +'<div id="cm_'+e+'"></div>'
+    +'</div>';
+}
+function toggleConsult(id){
+  var f=$('cf_'+id); f.classList.toggle('hide');
+  var tr=$('rcf_'+id); if(tr) tr.classList.toggle('hide');
+  if(!f.classList.contains('hide') && !$('cd_'+id).value) $('cd_'+id).value=today();
+}
+function submitConsult(id, ctx){
+  var d=$('cd_'+id).value, c=$('cc_'+id).value.trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ msg($('cm_'+id),'날짜를 YYYY-MM-DD 로 입력하세요.','err'); return; }
+  if(!c){ msg($('cm_'+id),'상담 내용을 입력하세요.','err'); return; }
+  msg($('cm_'+id),'저장 중…','ok');
+  google.script.run.withSuccessHandler(function(){
+    if(ctx==='area') loadAreaWaitlist(); else if(ctx==='roster') loadRosterList(); else refreshSearch();
+  }).withFailureHandler(function(e){ msg($('cm_'+id), e.message, 'err'); })
+   .api_appendConsult({대기ID:id, 날짜:d, 내용:c, 오전가능: $('ca_'+id) ? $('ca_'+id).checked : undefined});
+}
+
+// 영역별 대기명단 (순번순)
+function loadAreaWaitlist(){
+  var area=$('aw_area').value;
+  if(!area){ msg($('aw_msg'),'치료영역을 선택하세요.','err'); return; }
+  msg($('aw_msg'),'불러오는 중…','ok'); $('aw_result').innerHTML='';
+  google.script.run.withSuccessHandler(function(res){
+    msg($('aw_msg'),'');
+    var h='<div class="card"><h3>'+esc(res.area)+' 대기명단 <span class="muted">'+res.total+'명</span></h3>';
+    if(!res.list.length){ h+='<div class="muted">대기자 없음</div></div>'; $('aw_result').innerHTML=h; return; }
+    res.list.forEach(function(w){
+      h+='<div class="wait">';
+      h+='<div><span class="rank">'+w.순번+'</span> <b>'+esc(w.이름)+'</b> '
+        +'<span class="muted">'+esc(w.이용인번호)+' · '+esc(w.생년월일)+' ('+esc(w.연령)+'세, '+esc(w.성별||'-')+')</span>';
+      if(w.재대기여부 && w.재대기여부!=='신규') h+=' <span class="badge">'+esc(w.재대기여부)+'</span>';
+      if(w.연령경고) h+=' <span class="badge" style="background:'+(BUCKET_COLOR[w.연령경고]||'#b3261e')+';color:#fff">연령 '+esc(w.연령경고)+'</span>';
+      h+=' '+sadanChip(w.사회진단상태);
+      h+='</div>';
+      h+='<div class="kv"><b>핸드폰</b>'+esc(w.핸드폰||'-')+'</div>';
+      if(w.오전가능) h+='<div class="kv"><b>오전치료</b>가능</div>';
+      var dt=esc(w.장애유형||'-');
+      if(w.장애유형==='중복장애'&&(w.주장애||w.부장애)) dt+=' <span class="muted">(주:'+esc(w.주장애||'-')+' / 부:'+esc(w.부장애||'-')+')</span>';
+      h+='<div class="kv"><b>장애유형</b>'+dt+(w.장애정도?' <span class="muted">· '+esc(w.장애정도)+'</span>':'')+'</div>';
+      h+='<div class="kv"><b>수급유무</b>'+esc(w.수급유무||'-')+(w.감면구분?' <span class="muted">('+esc(w.감면구분)+')</span>':'')+'</div>';
+      h+='<div class="kv"><b>사회진단</b>'+(w.사회진단일?esc(w.사회진단일)+' · '+esc(w.사회진단상태):'이력 없음')
+        +(w.사회진단메모?(' <span class="muted">'+esc(w.사회진단메모)+'</span>'):'')+'</div>';
+      h+=sadanHist(w);
+      h+='<div class="kv"><b>대기일자</b>'+esc(w.대기일자)+'</div>';
+      if(w.상담내용) h+='<div class="kv"><b>상담내용</b><span style="white-space:pre-wrap">'+nl2br(w.상담내용)+'</span></div>';
+      if(w.비고) h+='<div class="kv"><b>비고</b>'+esc(w.비고)+'</div>';
+      h+='<div style="margin-top:8px;display:flex;gap:6px">';
+      h+='<select id="aws_'+esc(w.대기ID)+'" style="flex:1">'+BOOT.statuses.map(function(s){return '<option'+(s==='대기'?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select>';
+      h+='<button class="sub" onclick="chgStatusAW(\''+esc(w.대기ID)+'\')">상태변경</button></div>';
+      h+='<div style="margin-top:6px"><button class="sub" onclick="extendWaitAW(\''+esc(w.대기ID)+'\')">대기연장(맨 뒤로)</button></div>';
+      h+=consultBox(w.대기ID, 'area', w.오전가능);
+      h+='</div>';
+    });
+    h+='</div>';
+    $('aw_result').innerHTML=h;
+  }).withFailureHandler(function(e){ msg($('aw_msg'),e.message,'err'); }).api_areaWaitlist({area:area});
+}
+function chgStatusAW(id){
+  var st=$('aws_'+id).value;
+  changeStatusFlow(id, st, loadAreaWaitlist);
+}
+function extendWaitAW(id){
+  askConfirm('이 대기건을 맨 뒤로 보낼까요?\n대기일자가 오늘로 갱신됩니다.', function(){
+    google.script.run.withSuccessHandler(function(){ loadAreaWaitlist(); })
+      .withFailureHandler(function(e){ alert(e.message); }).api_extendWait({대기ID:id});
+  });
+}
+
+// 월말 대기명단 xlsx 내보내기 (관리자 전용)
+function exportWaitlistXlsx(){
+  msg($('exp_msg'),'생성 중… (영역이 많으면 몇 초 걸릴 수 있어요)','ok'); $('exp_links').innerHTML='';
+  google.script.run.withSuccessHandler(function(res){
+    msg($('exp_msg'), res.ym+' 기준, 영역 '+res.files.length+'개 파일 생성됨. 영역별로 다운로드하세요.', 'ok');
+    var h='';
+    res.files.forEach(function(f, i){
+      h+='<div class="brow"><span style="flex:1">'+esc(f.filename)+'</span> <span class="muted">'+f.count+'명</span> '
+        +'<button class="sub" onclick="downloadXlsx('+i+')">다운로드</button></div>';
+    });
+    $('exp_links').innerHTML = h;
+    window._expFiles = res.files;
+  }).withFailureHandler(function(e){ msg($('exp_msg'), e.message, 'err'); }).api_exportWaitlistXlsx();
+}
+function downloadXlsx(i){
+  var f = (window._expFiles||[])[i]; if(!f) return;
+  var bin = atob(f.base64), bytes = new Uint8Array(bin.length);
+  for(var j=0; j<bin.length; j++) bytes[j] = bin.charCodeAt(j);
+  var blob = new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = f.filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// 명단 조회 (담당자 이상): 영역 하나 선택 → 전체 상태 명단, 대기번호(연번) 내림차순, 표 형태 + 필터
+var ROSTER_DATA = [];
+var RO_COLS = 19;
+// 등록 화면: 수급 유무 「유」일 때만 감면 사유 선택칸을 보인다
+function toggleGam(){
+  var on = $('i_benefit').value==='유';
+  $('i_gam_wrap').classList.toggle('hide', !on);
+  if(!on) $('i_gam').value='';
+}
+// 원본 명단에서 온 값이 목록에 없으면(예: 다른 표기) 선택지로 추가해서 그대로 보이게 한다
+function setGam(v){
+  var sel=$('i_gam');
+  if(v && !Array.prototype.some.call(sel.options,function(o){return o.value===v;})){ var o=document.createElement('option'); o.value=o.textContent=v; sel.appendChild(o); }
+  sel.value=v||''; toggleGam(); if(v) sel.value=v;
+}
+// 감면구분 원문(예: 차상위(50%)) → 필터용 묶음
+function gamGroup(v){
+  v = String(v||'').replace(/\s+/g,'');
+  if(!v) return '없음';
+  if(/수급|기초|생계|의료|주거|교육/.test(v)) return '수급';
+  if(/차상위/.test(v)) return '차상위';
+  if(/한부모/.test(v)) return '한부모';
+  if(/보훈|국가유공/.test(v)) return '보훈';
+  return '기타';
+}
+function loadRosterList(){
+  var area = $('ro_area').value;
+  if(!area){ msg($('ro_msg'),'치료영역을 선택하세요.','err'); return; }
+  msg($('ro_msg'),'불러오는 중…','ok'); $('ro_result').innerHTML=''; $('ro_fcard').classList.add('hide');
+  google.script.run.withSuccessHandler(function(res){
+    msg($('ro_msg'),'');
+    ROSTER_DATA = res.list || [];
+    $('ro_fcard').classList.remove('hide');
+    renderRoster();
+  }).withFailureHandler(function(e){ msg($('ro_msg'),e.message,'err'); }).api_rosterList({area:area});
+}
+function resetRosterFilters(){
+  ['ro_f_status','ro_f_re','ro_f_sex','ro_f_dis','ro_f_gam','ro_f_am','ro_f_reg','ro_f_sort'].forEach(function(id){ $(id).value=''; });
+  $('ro_f_agemin').value=''; $('ro_f_agemax').value='';
+  renderRoster();
+}
+function renderRoster(){
+  var fStatus=$('ro_f_status').value, fRe=$('ro_f_re').value, fSex=$('ro_f_sex').value,
+      fDis=$('ro_f_dis').value, fMin=$('ro_f_agemin').value, fMax=$('ro_f_agemax').value,
+      fReg=$('ro_f_reg').value, fGam=$('ro_f_gam').value, fSort=$('ro_f_sort').value, fAm=$('ro_f_am').value, allArea = ($('ro_area').value==='__ALL__');
+  var list = ROSTER_DATA.filter(function(w){
+    if(fStatus && w.대기상태!==fStatus) return false;
+    if(fRe==='신규' && w.재대기여부!=='신규') return false;
+    if(fRe==='재대기' && String(w.재대기여부||'').indexOf('재대기')!==0) return false;
+    if(fSex && w.성별!==fSex) return false;
+    if(fDis && w.장애유형!==fDis) return false;
+    if(fGam && gamGroup(w.감면구분)!==fGam) return false;
+    if(fAm==='가능' && !w.오전가능) return false;
+    if(fAm==='no' && w.오전가능) return false;
+    if(fMin!=='' && !(w.연령>=Number(fMin))) return false;
+    if(fMax!=='' && !(w.연령<=Number(fMax))) return false;
+    if(fReg!=='' && !(w.등록일시 && daysAgo(w.등록일시) <= Number(fReg))) return false;
+    return true;
+  });
+  if(fSort==='new') list = list.slice().sort(function(a,b){ return String(b.등록일시T||b.등록일시||'').localeCompare(String(a.등록일시T||a.등록일시||'')); });
+  var h='<div class="card"><h3>명단 <span class="muted">'+list.length+'명 (전체 '+ROSTER_DATA.length+'명 중)</span></h3></div>';
+  if(!list.length){ h+='<div class="card muted">조건에 맞는 대기건이 없습니다.</div>'; $('ro_result').innerHTML=h; return; }
+  h+='<div class="twrap"><table class="ro"><thead><tr>'
+    +(allArea?['치료영역']:[]).concat(['대기번호','대기일자','이용인번호','이름','성별','생년월일(연령)','핸드폰','오전치료','장애유형','장애정도','수급유무','감면구분','사회진단','상담내역','비고','재대기여부','입력자','상태','관리'])
+      .map(function(c){return '<th>'+c+'</th>';}).join('')
+    +'</tr></thead><tbody>';
+  list.forEach(function(w){
+    var dt=esc(w.장애유형||'-');
+    if(w.장애유형==='중복장애'&&(w.주장애||w.부장애)) dt+='<br><span class="muted">(주:'+esc(w.주장애||'-')+' / 부:'+esc(w.부장애||'-')+')</span>';
+    var id = esc(w.대기ID);
+    var sadanTxt = (w.사회진단일 ? (esc(w.사회진단일)+'<br>'+sadanChip(w.사회진단상태)) : sadanChip(w.사회진단상태)) + sadanHist(w, true)
+      + (w.재진단예정 ? '<br><span class="muted">재진단 '+esc(w.재진단예정)+'</span>' : '')
+      + (w.사회진단메모 ? '<br><span class="muted">메모: '+esc(w.사회진단메모)+'</span>' : '')
+      +'<br><button class="sub" style="margin-top:4px" onclick="toggleSadan(\''+id+'\')">입력/수정</button>';
+    h+='<tr>';
+    if(allArea) h+='<td>'+esc(w.치료영역)+'</td>';
+    h+='<td>'+esc(w.대기번호)+'</td>';
+    h+='<td>'+esc(w.대기일자||'-')+'</td>';
+    h+='<td>'+esc(w.이용인번호)+'</td>';
+    h+='<td><b>'+esc(w.이름)+'</b>'+(w.등록일시 && daysAgo(w.등록일시)<=7 ? '<span class="newb">NEW</span>' : '')+'</td>';
+    h+='<td>'+esc(w.성별||'-')+'</td>';
+    h+='<td>'+esc(w.생년월일)+' ('+esc(w.연령)+'세)</td>';
+    h+='<td>'+esc(w.핸드폰||'-')+'</td>';
+    h+='<td>'+(w.오전가능?'가능':'-')+'</td>';
+    h+='<td>'+dt+'</td>';
+    h+='<td>'+esc(w.장애정도||'-')+'</td>';
+    h+='<td>'+esc(w.수급유무||'-')+'</td>';
+    h+='<td>'+esc(w.감면구분||'-')+'</td>';
+    h+='<td>'+sadanTxt+'</td>';
+    h+='<td class="wrap">'+(w.상담내용?nl2br(w.상담내용):'<span class="muted">-</span>')+'</td>';
+    h+='<td class="wrap">'+(w.비고?esc(w.비고):'<span class="muted">-</span>')+'</td>';
+    h+='<td>'+esc(w.재대기여부||'-')+'</td>';
+    h+='<td title="'+esc(w.등록자)+'">'+writerName(w.등록자)+(w.등록일시?'<br><span class="muted">'+esc(w.등록일시)+'</span>':'')+'</td>';
+    h+='<td class="stack"><div class="stackcell">'
+      +'<select id="rst_'+id+'">'+BOOT.statuses.map(function(s){return '<option'+(s===w.대기상태?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select>'
+      +'<button class="sub" onclick="chgStatusRO(\''+id+'\')">변경</button>'
+      +'</div></td>';
+    h+='<td class="stack"><div class="stackcell">'
+      +'<button class="sub" onclick="toggleConsult(\''+id+'\')">상담추가</button>'
+      +'<button class="sub" onclick="toggleRow(\'rcs_'+id+'\')">상담수정</button>'
+      +'<button class="sub" onclick="toggleRow(\'rew_'+id+'\')">대기 수정</button>'
+      +(w.대기상태==='대기' ? '<button class="sub" onclick="extendWaitRO(\''+id+'\')">대기연장</button>' : '')
+      +'</div></td>';
+    h+='</tr>';
+    h+='<tr id="rcf_'+id+'" class="hide"><td colspan="'+(RO_COLS+(allArea?1:0))+'">'+consultFormOnly(w.대기ID, w.오전가능)+'</td></tr>';
+    h+='<tr id="rcs_'+id+'" class="hide"><td colspan="'+(RO_COLS+(allArea?1:0))+'">'+consultEditForm(w)+'</td></tr>';
+    h+='<tr id="rew_'+id+'" class="hide"><td colspan="'+(RO_COLS+(allArea?1:0))+'">'+waitEditForm(w)+'</td></tr>';
+    h+='<tr id="rsd_'+id+'" class="hide"><td colspan="'+(RO_COLS+(allArea?1:0))+'">'+sadanFormOnly(w.대기ID, w.이용인번호, w.사회진단일, w.사회진단메모)+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  $('ro_result').innerHTML=h;
+}
+function toggleRow(trId){ var tr=$(trId); if(tr) tr.classList.toggle('hide'); }
+// 대기건 수정 (명단 조회 표 전용): 대기일자·재대기 여부·비고
+function waitEditForm(w){
+  var e=esc(w.대기ID), re=w.재대기여부||'신규';
+  var opts=['신규','재대기']; if(opts.indexOf(re)===-1) opts.push(re);
+  return '<div style="border:1px solid var(--bd);border-radius:8px;padding:8px;white-space:normal">'
+    +'<div class="row">'
+      +'<div><label>대기일자</label><input type="text" id="we_d_'+e+'" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)" value="'+esc(w.대기일자||'')+'"></div>'
+      +'<div><label>재대기 여부</label><select id="we_r_'+e+'">'+opts.map(function(o){return '<option'+(o===re?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select></div>'
+    +'</div>'
+    +'<label>비고</label><input type="text" id="we_n_'+e+'" value="'+esc(w.비고||'')+'">'
+    +'<div class="muted" style="margin-top:4px">대기일자를 바꾸면 순번이 새 날짜 기준으로 다시 매겨집니다.</div>'
+    +'<button class="sub" style="width:100%;margin-top:6px" onclick="submitWaitEdit(\''+e+'\')">대기 정보 저장</button>'
+    +'<div id="we_m_'+e+'"></div>'
+  +'</div>';
+}
+function submitWaitEdit(id){
+  var d=$('we_d_'+id).value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ msg($('we_m_'+id),'대기일자를 YYYY-MM-DD 로 입력하세요.','err'); return; }
+  msg($('we_m_'+id),'저장 중…','ok');
+  google.script.run.withSuccessHandler(function(){ loadRosterList(); })
+    .withFailureHandler(function(e){ msg($('we_m_'+id), e.message, 'err'); })
+    .api_updateWait({대기ID:id, 대기일자:d, 재대기여부:$('we_r_'+id).value, 비고:$('we_n_'+id).value});
+}
+// 상담내용 전체 수정 (명단 조회 표 전용)
+function consultEditForm(w, ctx){
+  var e=esc(w.대기ID);
+  return '<div style="border:1px solid var(--bd);border-radius:8px;padding:8px;white-space:normal">'
+    +'<label style="margin-top:0">상담내용 전체 수정 <span class="muted">(잘못 쓴 줄을 고치거나 지울 때. 이전 내용은 작업 로그에 남습니다)</span></label>'
+    +'<textarea id="ce_t_'+e+'" rows="6">'+esc(w.상담내용||'')+'</textarea>'
+    +'<button class="sub" style="width:100%;margin-top:6px" onclick="submitConsultEdit(\''+e+'\',\''+(ctx||'roster')+'\')">상담내용 저장</button>'
+    +'<div id="ce_m_'+e+'"></div>'
+  +'</div>';
+}
+function submitConsultEdit(id, ctx){
+  msg($('ce_m_'+id),'저장 중…','ok');
+  google.script.run.withSuccessHandler(function(){ if(ctx==='search') refreshSearch(); else loadRosterList(); })
+    .withFailureHandler(function(e){ msg($('ce_m_'+id), e.message, 'err'); })
+    .api_setConsult({대기ID:id, 상담내용:$('ce_t_'+id).value});
+}
+// 사회진단 입력/수정 UI (명단 조회 표 전용)
+function sadanFormOnly(id, iyongin, curDate, curMemo){
+  var e=esc(id), iy=esc(iyongin);
+  return '<div style="border:1px solid var(--bd);border-radius:8px;padding:8px">'
+    +'<div class="row"><div style="flex:1">'
+      +'<input type="text" id="sdd_'+e+'" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" oninput="autoDate(this)" value="'+esc(curDate||'')+'"></div></div>'
+    +'<textarea id="sdm_'+e+'" placeholder="사회진단/개별지원계획 메모" style="margin-top:6px">'+esc(curMemo||'')+'</textarea>'
+    +'<button class="sub" style="width:100%;margin-top:6px" onclick="submitSadan(\''+e+'\',\''+iy+'\')">사회진단 저장</button>'
+    +'<div id="sdmsg_'+e+'"></div>'
+  +'</div>';
+}
+function toggleSadan(id){
+  var tr=$('rsd_'+id); if(tr) tr.classList.toggle('hide');
+}
+function toggleSadanSearch(iy){
+  var f=$('sdf_'+iy); if(f) f.classList.toggle('hide');
+}
+function submitSadanSearch(iy){
+  var d=$('sdsd_'+iy).value.trim(), mm=$('sdsm_'+iy).value.trim();
+  if(!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)){ msg($('sdsmsg_'+iy),'날짜를 YYYY-MM-DD 로 입력하세요.','err'); return; }
+  msg($('sdsmsg_'+iy),'저장 중…','ok');
+  google.script.run.withSuccessHandler(function(){ refreshSearch(); })
+    .withFailureHandler(function(e){ msg($('sdsmsg_'+iy), e.message, 'err'); })
+    .api_updateSadan({이용인번호:iy, 사회진단일:d, 사회진단메모:mm});
+}
+function submitSadan(id, iyongin){
+  var d=$('sdd_'+id).value, mm=$('sdm_'+id).value.trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ msg($('sdmsg_'+id),'날짜를 YYYY-MM-DD 로 입력하세요.','err'); return; }
+  msg($('sdmsg_'+id),'저장 중…','ok');
+  google.script.run.withSuccessHandler(function(){ loadRosterList(); })
+    .withFailureHandler(function(e){ msg($('sdmsg_'+id), e.message, 'err'); })
+    .api_updateSadan({이용인번호:iyongin, 사회진단일:d, 사회진단메모:mm});
+}
+function chgStatusRO(id){
+  var st=$('rst_'+id).value;
+  changeStatusFlow(id, st, loadRosterList);
+}
+function extendWaitRO(id){
+  askConfirm('이 대기건을 맨 뒤로 보낼까요?\n대기일자가 오늘로 갱신됩니다.', function(){
+    google.script.run.withSuccessHandler(function(){ loadRosterList(); })
+      .withFailureHandler(function(e){ alert(e.message); }).api_extendWait({대기ID:id});
+  });
+}
+
+// 현황
+var BUCKET_COLOR = { '초과':'#b3261e', 'D-1개월':'#e8710a', 'D-3개월':'#e8a100', 'D-1년':'#00645C', 'D-2년':'#5f6b7a' };
+function bAreaAll(v){
+  Array.prototype.forEach.call($('b_areas').querySelectorAll('input'), function(c){ c.checked=v; });
+}
+function bSelectedAreas(){
+  return Array.prototype.slice.call($('b_areas').querySelectorAll('input:checked')).map(function(c){ return c.value; });
+}
+function loadBoard(){
+  var areas = bSelectedAreas();
+  if(!areas.length){ msg($('b_msg'),'치료영역을 1개 이상 선택하세요.','err'); return; }
+  msg($('b_msg'),'불러오는 중…','ok'); $('b_age').innerHTML=''; $('b_result').innerHTML='';
+  google.script.run.withSuccessHandler(function(res){
+    msg($('b_msg'),'');
+    renderAreaStats(res);
+  }).withFailureHandler(function(e){ msg($('b_msg'), e.message, 'err'); }).api_areaStats({areas:areas});
+
+  if(BOOT && BOOT.isStaff){
+    google.script.run.withSuccessHandler(function(al){ renderAgeAlerts(al); })
+      .withFailureHandler(function(e){ $('b_age').innerHTML='<div class="card"><div class="msg err">연령알림 오류: '+esc(e.message)+'</div></div>'; })
+      .api_ageAlerts({areas:areas});
+  }
+}
+
+function catBar(label, pairs, tot){
+  var cols=['#00645C','#e8710a','#9aa0a6'];
+  var seg='', txt=[];
+  pairs.forEach(function(p,i){ var v=p[1]||0; if(v){ seg+='<span style="width:'+(v/tot*100)+'%;background:'+cols[i%3]+'"></span>'; } if(v) txt.push(p[0]+' '+v); });
+  if(!seg) return '';
+  return '<div class="statrow"><span class="statlbl">'+esc(label)+'</span><div class="sbar">'+seg+'</div>'
+    +'<span class="muted">'+esc(txt.join(' · '))+'</span></div>';
+}
+function renderAreaStats(res){
+  var h='';
+  res.areas.forEach(function(a){
+    var s=res.stats[a];
+    h+='<div class="card"><h3>'+esc(a)+' <span class="muted">총 '+s.total+'명 대기</span></h3>';
+    if(!s.total){ h+='<div class="muted">대기자 없음</div></div>'; return; }
+    var m=s.sex.남||0, f=s.sex['여']||0, e=s.sex.기타||0, tot=s.total;
+    h+='<div class="statrow"><span class="statlbl">성비</span>'
+      +'<div class="sbar">'
+      +'<span style="width:'+(m/tot*100)+'%;background:#00645C"></span>'
+      +'<span style="width:'+(f/tot*100)+'%;background:#e8710a"></span>'
+      +'<span style="width:'+(e/tot*100)+'%;background:#9aa0a6"></span></div>'
+      +'<span class="muted">남 '+m+'명 · 여 '+f+'명'+(e?(' · 기타 '+e+'명'):'')+'</span></div>';
+    var mx=1; s.bins.forEach(function(b){ if(b.count>mx) mx=b.count; });
+    h+='<div class="statrow"><span class="statlbl">연령 분포</span>';
+    s.bins.forEach(function(b){
+      h+='<div class="brow2"><span class="bl">'+esc(b.label)+'</span>'
+        +'<div class="hbar"><span style="width:'+(b.count/mx*100)+'%"></span></div>'
+        +'<span class="bn">'+b.count+'</span></div>';
+    });
+    h+='</div>';
+    var dl=s.disList||[], dmx=1; dl.forEach(function(d){ if(d.count>dmx) dmx=d.count; });
+    if(dl.length){
+      h+='<div class="statrow"><span class="statlbl">장애유형'
+        +(s.dupCount?(' <span class="muted">(중복장애 '+s.dupCount+'명, 주·부 각각 합산)</span>'):'')+'</span>';
+      dl.forEach(function(d){
+        h+='<div class="brow2"><span class="bl" style="width:76px">'+esc(d.label)+'</span>'
+          +'<div class="hbar"><span style="width:'+(d.count/dmx*100)+'%;background:#8a52cc"></span></div>'
+          +'<span class="bn">'+d.count+'</span></div>';
+      });
+      h+='</div>';
+    }
+    h+=catBar('장애 정도', [['심한',s.level['심한']],['심하지 않은',s.level['심하지 않은']],['미기재',s.level['(미기재)']]], tot);
+    h+=catBar('수급 유무', [['유',s.benefit['유']],['무',s.benefit['무']],['미기재',s.benefit['(미기재)']]], tot);
+    if(s.hasLimit){
+      h+='<div class="statrow"><span class="statlbl">연령제한 임박 (만 '+s.limit+'세)</span> ';
+      if(!s.nearLimit.length){ h+='<span class="muted">없음</span>'; }
+      else {
+        h+='<span class="badge" style="background:#b3261e;color:#fff">'+s.nearLimit.length+'명</span>';
+        s.nearLimit.forEach(function(r){
+          var c=BUCKET_COLOR[r.버킷]||'#b3261e';
+          h+='<div class="brow"><span class="badge" style="background:'+c+';color:#fff">'+esc(r.버킷)+'</span> '
+            +esc(r.이름)+' <span class="muted">'+esc(r.이용인번호)+' · '+esc(r.생년월일)+'('+esc(r.연령)+'세)'
+            +(r.장애유형?(' · '+esc(r.장애유형)):'')+' · 도래 '+esc(r.제한도래일)
+            +(r.핸드폰?(' · '+esc(r.핸드폰)):'')+'</span></div>';
+        });
+      }
+      h+='</div>';
+    }
+    h+='</div>';
+  });
+  $('b_result').innerHTML=h;
+}
+
+function renderAgeAlerts(res){
+  res = res || {}; var up = res.upcoming || [], ex = res.expired || [];
+  var h='<div class="card"><b>⚠️ 연령제한 임박</b> <span class="muted">'+up.length+'건</span>';
+  if(!up.length) h+='<div class="muted" style="margin-top:6px">해당 없음</div>';
+  up.forEach(function(r){
+    var c = BUCKET_COLOR[r.버킷] || '#b3261e';
+    h+='<div class="wait" style="border-color:'+c+'">';
+    h+='<div><span class="badge" style="background:'+c+';color:#fff">'+esc(r.버킷)+'</span> '
+      +esc(r.이름)+' <span class="muted">'+esc(r.이용인번호)+'</span></div>';
+    h+='<div class="kv"><b>치료영역</b>'+esc(r.치료영역)+' (만 '+esc(r.제한나이)+'세 제한)</div>';
+    h+='<div class="kv"><b>생년월일</b>'+esc(r.생년월일)+' ('+esc(r.연령)+'세)</div>';
+    if(r.장애유형) h+='<div class="kv"><b>장애유형</b>'+esc(r.장애유형)+'</div>';
+    if(r.핸드폰) h+='<div class="kv"><b>핸드폰</b>'+esc(r.핸드폰)+'</div>';
+    h+='<div class="kv"><b>제한도래일</b>'+esc(r.제한도래일)+' · '+esc(r.남은개월)+'</div>';
+    h+='<div class="muted">대기일자 '+esc(r.대기일자)+'</div>';
+    if(BOOT && BOOT.isStaff){
+      h+='<div style="margin-top:8px;display:flex;gap:6px">';
+      h+='<select id="ag_'+esc(r.대기ID)+'" style="flex:1">'+BOOT.statuses.map(function(s){return '<option'+(s==='연령초과'?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select>';
+      h+='<button class="sub" onclick="chgStatusReload(\''+esc(r.대기ID)+'\',\'ag_\')">상태변경</button></div>';
+    }
+    h+='</div>';
+  });
+  h+='</div>';
+
+  h+='<div class="card"><b>🔴 최근 연령초과 자동전환</b> <span class="muted">최근 30일 · '+ex.length+'건</span>';
+  if(!ex.length) h+='<div class="muted" style="margin-top:6px">없음</div>';
+  ex.forEach(function(r){
+    h+='<div class="brow"><span style="color:#b3261e">●</span> '+esc(r.이름)
+      +' <span class="muted">'+esc(r.이용인번호)+' · '+esc(r.치료영역)+' · '+esc(r.생년월일)+'('+esc(r.연령)+'세)'
+      +' · 전환 '+esc(r.전환일시)+'</span></div>';
+  });
+  h+='</div>';
+  $('b_age').innerHTML=h;
+}
+function chgStatusReload(id, pfx){
+  var st=$(pfx+id).value;
+  changeStatusFlow(id, st, loadBoard);
+}
+
+// 가져오기
+function runImport(){
+  var id = $('im_id').value.trim();
+  var m = id.match(/\/d\/([a-zA-Z0-9_-]+)/); if(m) id = m[1];
+  if(!id){ msg($('im_msg'),'파일 ID를 입력하세요.','err'); return; }
+  var upd=$('im_upd').checked, updwd=$('im_updwd').checked;
+  askConfirm('가져오기를 실행할까요?'+(upd?'\n(기존 데이터 갱신 모드 ON)':''), function(){
+    msg($('im_msg'),'가져오는 중… (건수 많으면 1~2분 걸릴 수 있어요)','ok'); $('im_report').innerHTML='';
+    google.script.run.withSuccessHandler(function(rep){
+      msg($('im_msg'),'완료','ok');
+      var h='<div class="card">';
+      h+='<div class="kv"><b>갱신 모드</b>'+(rep.갱신모드?'ON':'OFF')+'</div>';
+      h+='<div class="kv"><b>처리 탭</b>'+esc((rep.시트처리||[]).join(', '))+'</div>';
+      h+='<div class="kv"><b>마스터 신규</b>'+esc(rep.마스터신규)+'명</div>';
+      h+='<div class="kv"><b>마스터 갱신</b>'+esc(rep.마스터갱신||0)+'명</div>';
+      h+='<div class="kv"><b>대기명단 추가</b>'+esc(rep.대기명단추가)+'건</div>';
+      h+='<div class="kv"><b>대기명단 갱신</b>'+esc(rep.대기명단갱신||0)+'건</div>';
+      var pa=rep.영역별||{}, parts=[]; for(var k in pa) parts.push(k+' '+pa[k]);
+      h+='<div class="kv"><b>영역별</b>'+esc(parts.join(' / '))+'</div>';
+      h+='<div class="kv"><b>연령초과 자동전환</b>'+esc(rep.연령초과자동전환)+'건</div>';
+      h+='<div class="kv"><b>건너뜀</b>'+esc(rep.건너뜀)+'건</div>';
+      if((rep.건너뜀상세||[]).length){
+        h+='<h3>건너뜀 상세 <span class="muted">(최대 200)</span></h3>';
+        rep.건너뜀상세.forEach(function(s){ h+='<div class="muted">'+esc(s.시트)+' '+esc(s.행)+'행 — '+esc(s.사유)+'</div>'; });
+      }
+      h+='</div>';
+      $('im_report').innerHTML=h;
+    }).withFailureHandler(function(e){ msg($('im_msg'), e.message, 'err'); }).api_importFromSource({sourceId:id, update:upd, updateWaitDate:updwd});
+  });
+}
+</script>
+</body>
+</html>
+
+
