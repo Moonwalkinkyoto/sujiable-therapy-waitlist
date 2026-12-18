@@ -1569,6 +1569,7 @@ function api_importJugan(p) {
   catch (e) { throw new Error('파일을 열 수 없습니다. ID/공유 권한 확인: ' + e.message); }
 
   const autoReg = !!(p && p.autoRegister);  // 미등록자 임시번호 자동 부여 옵션
+  const doReset = !!(p && p.reset);         // 기존 주간이용센터 대기자 취소 후 재등록
 
   // 이용인 마스터 → 이름+생년월일 키로 이용인번호 조회
   const masterByNameDob = {};
@@ -1593,8 +1594,28 @@ function api_importJugan(p) {
   const wSh = ss.getSheetByName(WAIT);
   alignColumns_(wSh, WAIT_COLS);
 
+  // reset: 기존 주간이용센터 대기 행을 모두 취소로 변경
+  if (doReset) {
+    const nW = Math.max(wSh.getLastRow() - 1, 0);
+    if (nW > 0) {
+      const wVals = wSh.getRange(2, 1, nW, WAIT_COLS.length).getValues();
+      const cArea = WAIT_COLS.indexOf('치료영역');
+      const cStat = WAIT_COLS.indexOf('대기상태');
+      wVals.forEach((row, i) => {
+        if (row[cArea] === '주간이용센터' && row[cStat] === '대기')
+          wSh.getRange(i + 2, cStat + 1).setValue('취소');
+      });
+    }
+    waitingSet.clear();
+  }
+
   const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
   const now = new Date();
+  const rankDate_ = (n) => {
+    const d = new Date(2000, 0, 1);
+    d.setDate(d.getDate() + (n - 1));
+    return Utilities.formatDate(d, 'Asia/Seoul', 'yyyy-MM-dd');
+  };
 
   const findCol = (head, names) => {
     for (let i = 0; i < head.length; i++) {
@@ -1615,6 +1636,7 @@ function api_importJugan(p) {
     const ci = {
       name: findCol(head, ['이름', '성명']),
       dob:  findCol(head, ['생년월일', '생년 월일']),
+      rank: findCol(head, ['순번', '대기순번', '번호', 'No', '연번']),
     };
     if (ci.name === -1 || ci.dob === -1) {
       skipped.push({ 시트: nm, 사유: '이름/생년월일 헤더를 못 찾음' });
@@ -1643,7 +1665,9 @@ function api_importJugan(p) {
       }
       if (waitingSet.has(iyongin)) { alreadyWaiting.push({ 이름: name, 이용인번호: iyongin }); continue; }
 
-      wSh.appendRow(['', nextSeq_(), iyongin, '주간이용센터', today, '대기', '신규', '', '', now, '(주간이용센터 가져오기)', '', '', '']);
+      const rankN = (ci.rank !== -1 && row[ci.rank]) ? parseInt(String(row[ci.rank]).trim(), 10) : 0;
+      const rankDateVal = rankN > 0 ? rankDate_(rankN) : '';
+      wSh.appendRow(['', nextSeq_(), iyongin, '주간이용센터', today, '대기', '신규', '', '', now, '(주간이용센터 가져오기)', '', '', rankDateVal]);
       waitingSet.add(iyongin);
       added.push(isTmp ? { 이름: name, 이용인번호: iyongin, 임시: true } : { 이름: name, 이용인번호: iyongin });
     }

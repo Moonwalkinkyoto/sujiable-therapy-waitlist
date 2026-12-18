@@ -251,6 +251,8 @@
       <input type="text" id="im_j_id" placeholder="docs.google.com/spreadsheets/d/ 다음의 긴 문자열">
       <label style="display:flex;align-items:center;gap:6px;margin-top:8px">
         <input type="checkbox" id="im_j_auto" style="width:auto"> 이용인 마스터에 없는 사람도 임시번호(0000-NNN)로 자동 등록</label>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:4px">
+        <input type="checkbox" id="im_j_reset" style="width:auto"> 기존 주간이용센터 대기자 초기화 후 재등록 (순번 덮어씀)</label>
       <button class="act" onclick="runImportJugan()">주간이용센터 명단 가져오기</button>
       <div id="im_j_msg"></div>
       <div id="im_j_report"></div>
@@ -1342,7 +1344,7 @@ function runImportJugan(){
       }
       h+='</div>';
       $('im_j_report').innerHTML=h;
-    }).withFailureHandler(function(e){ msg($('im_j_msg'), e.message, 'err'); }).api_importJugan({sourceId:id, autoRegister:$('im_j_auto').checked});
+    }).withFailureHandler(function(e){ msg($('im_j_msg'), e.message, 'err'); }).api_importJugan({sourceId:id, autoRegister:$('im_j_auto').checked, reset:$('im_j_reset').checked});
   });
 }
 </script>
