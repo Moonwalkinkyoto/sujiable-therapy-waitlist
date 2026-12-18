@@ -522,6 +522,7 @@ function dispatchApi_(fn, p) {
     api_extendWait: api_extendWait, api_updateWait: api_updateWait,
     api_setConsult: api_setConsult, api_appendConsult: api_appendConsult,
     api_importFromSource: api_importFromSource,
+    api_importJugan: api_importJugan,
   };
   if (!FNS[fn]) return jsonOut_({error: 'Unknown function: ' + fn});
   try { return jsonOut_({result: FNS[fn](p)}); }
@@ -1556,6 +1557,86 @@ function installTriggers() {
 // ============================================================
 // 기존 대기자명단 일괄 가져오기
 // ============================================================
+// 주간이용센터 대기자 명단 가져오기 (이름+생년월일로 이용인 마스터에서 이용인번호 자동 매칭)
+// sourceId: 이름·생년월일만 있는 구글시트 파일 ID
+function api_importJugan(p) {
+  requireAdmin_();
+  const sourceId = String(p && p.sourceId || '').trim();
+  if (!sourceId) throw new Error('파일 ID를 입력하세요.');
+
+  let src;
+  try { src = SpreadsheetApp.openById(sourceId); }
+  catch (e) { throw new Error('파일을 열 수 없습니다. ID/공유 권한 확인: ' + e.message); }
+
+  // 이용인 마스터 → 이름+생년월일 키로 이용인번호 조회
+  const masterByNameDob = {};
+  rows_(MASTER).forEach(r => {
+    const key = String(r['이름']).trim() + '|' + ymd_(r['생년월일']);
+    if (!masterByNameDob[key]) masterByNameDob[key] = String(r['이용인번호']).trim();
+  });
+
+  // 현재 주간이용센터 대기 중인 이용인번호 목록
+  const waitingSet = new Set();
+  rows_(WAIT).forEach(r => {
+    if (r['치료영역'] === '주간이용센터' && r['대기상태'] === '대기')
+      waitingSet.add(String(r['이용인번호']).trim());
+  });
+
+  const ss = getSS_();
+  const wSh = ss.getSheetByName(WAIT);
+  alignColumns_(wSh, WAIT_COLS);
+
+  const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  const now = new Date();
+
+  const findCol = (head, names) => {
+    for (let i = 0; i < head.length; i++) {
+      const h = String(head[i] || '').replace(/\s+/g, ' ').trim();
+      for (const n of names) if (h === n || h.indexOf(n) === 0) return i;
+    }
+    return -1;
+  };
+
+  const added = [], alreadyWaiting = [], notFound = [], skipped = [];
+
+  src.getSheets().forEach(sh => {
+    const nm = sh.getName();
+    if (/삭제자|확인완료/.test(nm)) return;
+    const vals = sh.getDataRange().getValues();
+    if (vals.length < 2) return;
+    const head = vals[0];
+    const ci = {
+      name: findCol(head, ['이름', '성명']),
+      dob:  findCol(head, ['생년월일', '생년 월일']),
+    };
+    if (ci.name === -1 || ci.dob === -1) {
+      skipped.push({ 시트: nm, 사유: '이름/생년월일 헤더를 못 찾음' });
+      return;
+    }
+    for (let r = 1; r < vals.length; r++) {
+      const row = vals[r];
+      if (row.every(c => c === '' || c === null)) continue;
+      const name = String(row[ci.name] || '').trim();
+      const dob  = ymd_(row[ci.dob]);
+      if (!name) continue;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) {
+        skipped.push({ 이름: name, 사유: '생년월일 형식 오류: ' + dob });
+        continue;
+      }
+      const iyongin = masterByNameDob[name + '|' + dob];
+      if (!iyongin) { notFound.push({ 이름: name, 생년월일: dob }); continue; }
+      if (waitingSet.has(iyongin)) { alreadyWaiting.push({ 이름: name, 이용인번호: iyongin }); continue; }
+
+      wSh.appendRow(['', nextSeq_(), iyongin, '주간이용센터', today, '대기', '신규', '', '', now, '(주간이용센터 가져오기)', '', '', '']);
+      waitingSet.add(iyongin);
+      added.push({ 이름: name, 이용인번호: iyongin });
+    }
+  });
+
+  return { added: added.length, alreadyWaiting: alreadyWaiting.length,
+           notFound: notFound, skipped: skipped, addedList: added };
+}
+
 // sourceId: 기존 명단을 담은 "구글 시트" 파일 ID (엑셀은 미리 구글시트로 변환)
 // 각 탭(시트)에서 헤더 이름으로 열을 찾아 매핑한다.
 //   이용자번호|이용인번호 → 이용인번호(키)   / 이름 / 생년월일 / 성별

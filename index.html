@@ -238,6 +238,21 @@
       <div id="im_msg"></div>
       <div id="im_report"></div>
     </div>
+
+    <div class="card" style="margin-top:16px">
+      <b>주간이용센터 대기자 명단 가져오기</b>
+      <p class="muted" style="margin:6px 0">
+        이름·생년월일만 있는 명단도 가져올 수 있습니다.<br>
+        구글 시트의 <code>이름 / 생년월일</code> 헤더를 자동으로 찾아,
+        이용인 마스터에서 이용인번호를 매칭합니다.<br>
+        마스터에 없는 이용인은 건너뜁니다. 이미 주간이용센터 대기 중이면 중복 등록하지 않습니다.
+      </p>
+      <label>원본 구글시트 파일 ID</label>
+      <input type="text" id="im_j_id" placeholder="docs.google.com/spreadsheets/d/ 다음의 긴 문자열">
+      <button class="act" onclick="runImportJugan()">주간이용센터 명단 가져오기</button>
+      <div id="im_j_msg"></div>
+      <div id="im_j_report"></div>
+    </div>
   </section>
 
   <!-- 현황 -->
@@ -1296,6 +1311,36 @@ function runImport(){
       h+='</div>';
       $('im_report').innerHTML=h;
     }).withFailureHandler(function(e){ msg($('im_msg'), e.message, 'err'); }).api_importFromSource({sourceId:id, update:upd, updateWaitDate:updwd});
+  });
+}
+
+function runImportJugan(){
+  var id = $('im_j_id').value.trim();
+  var m = id.match(/\/d\/([a-zA-Z0-9_-]+)/); if(m) id = m[1];
+  if(!id){ msg($('im_j_msg'),'파일 ID를 입력하세요.','err'); return; }
+  askConfirm('주간이용센터 명단을 가져올까요?\n이름·생년월일로 이용인 마스터에서 이용인번호를 자동 매칭합니다.', function(){
+    msg($('im_j_msg'),'가져오는 중…','ok'); $('im_j_report').innerHTML='';
+    google.script.run.withSuccessHandler(function(rep){
+      msg($('im_j_msg'),'완료','ok');
+      var h='<div class="card">';
+      h+='<div class="kv"><b>신규 등록</b>'+esc(rep.added)+'명</div>';
+      h+='<div class="kv"><b>이미 대기 중</b>'+esc(rep.alreadyWaiting)+'명 (건너뜀)</div>';
+      if((rep.notFound||[]).length){
+        h+='<div class="kv"><b>마스터 미등록</b>'+esc(rep.notFound.length)+'명</div>';
+        h+='<h3>마스터에 없는 이용인</h3>';
+        rep.notFound.forEach(function(r){ h+='<div class="muted">'+esc(r.이름)+' ('+esc(r.생년월일)+')</div>'; });
+      }
+      if((rep.skipped||[]).length){
+        h+='<h3>건너뜀</h3>';
+        rep.skipped.forEach(function(s){ h+='<div class="muted">'+(s.이름?esc(s.이름)+' — ':'')+esc(s.사유)+'</div>'; });
+      }
+      if((rep.addedList||[]).length){
+        h+='<h3>등록된 이용인</h3>';
+        rep.addedList.forEach(function(r){ h+='<div class="muted">'+esc(r.이름)+' ('+esc(r.이용인번호)+')</div>'; });
+      }
+      h+='</div>';
+      $('im_j_report').innerHTML=h;
+    }).withFailureHandler(function(e){ msg($('im_j_msg'), e.message, 'err'); }).api_importJugan({sourceId:id});
   });
 }
 </script>
