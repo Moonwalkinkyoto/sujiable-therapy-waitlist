@@ -1568,11 +1568,17 @@ function api_importJugan(p) {
   try { src = SpreadsheetApp.openById(sourceId); }
   catch (e) { throw new Error('파일을 열 수 없습니다. ID/공유 권한 확인: ' + e.message); }
 
+  const autoReg = !!(p && p.autoRegister);  // 미등록자 임시번호 자동 부여 옵션
+
   // 이용인 마스터 → 이름+생년월일 키로 이용인번호 조회
   const masterByNameDob = {};
+  let maxTmpSeq = 0;
   rows_(MASTER).forEach(r => {
     const key = String(r['이름']).trim() + '|' + ymd_(r['생년월일']);
     if (!masterByNameDob[key]) masterByNameDob[key] = String(r['이용인번호']).trim();
+    // 0000-NNN 임시번호 최대값 추적
+    const m = String(r['이용인번호']).match(/^0000-(\d{3})$/);
+    if (m) maxTmpSeq = Math.max(maxTmpSeq, parseInt(m[1], 10));
   });
 
   // 현재 주간이용센터 대기 중인 이용인번호 목록
@@ -1583,6 +1589,7 @@ function api_importJugan(p) {
   });
 
   const ss = getSS_();
+  const mSh = ss.getSheetByName(MASTER);
   const wSh = ss.getSheetByName(WAIT);
   alignColumns_(wSh, WAIT_COLS);
 
@@ -1623,13 +1630,22 @@ function api_importJugan(p) {
         skipped.push({ 이름: name, 사유: '생년월일 형식 오류: ' + dob });
         continue;
       }
-      const iyongin = masterByNameDob[name + '|' + dob];
-      if (!iyongin) { notFound.push({ 이름: name, 생년월일: dob }); continue; }
+      let iyongin = masterByNameDob[name + '|' + dob];
+      let isTmp = false;
+      if (!iyongin) {
+        if (!autoReg) { notFound.push({ 이름: name, 생년월일: dob }); continue; }
+        // 임시 이용인번호 자동 부여 (0000-001, 0000-002, ...)
+        maxTmpSeq++;
+        iyongin = '0000-' + String(maxTmpSeq).padStart(3, '0');
+        mSh.appendRow(['', iyongin, name, dob, '', '', '', '', '', '', '', now, now, '', '', '', '']);
+        masterByNameDob[name + '|' + dob] = iyongin;
+        isTmp = true;
+      }
       if (waitingSet.has(iyongin)) { alreadyWaiting.push({ 이름: name, 이용인번호: iyongin }); continue; }
 
       wSh.appendRow(['', nextSeq_(), iyongin, '주간이용센터', today, '대기', '신규', '', '', now, '(주간이용센터 가져오기)', '', '', '']);
       waitingSet.add(iyongin);
-      added.push({ 이름: name, 이용인번호: iyongin });
+      added.push(isTmp ? { 이름: name, 이용인번호: iyongin, 임시: true } : { 이름: name, 이용인번호: iyongin });
     }
   });
 
